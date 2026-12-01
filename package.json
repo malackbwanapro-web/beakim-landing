@@ -25,6 +25,7 @@
   "author": "Beakim Hospitality Group",
   "license": "ISC",
   "dependencies": {
+    "nodemailer": "^10.6.2",
     "tailwindcss": "^3.4.17"
   }
 }

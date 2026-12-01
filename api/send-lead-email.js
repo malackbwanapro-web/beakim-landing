@@ -1,0 +1,189 @@
+/**
+ * Independent Website Lead Email Sender (Vercel Serverless Function)
+ * Compiles structured lead details and sends them directly to
+ * beakimhospitalitygroup@gmail.com regardless of CRM server availability.
+ * Formatted to be 100% parseable by Beakim CRM's Gmail Lead Recovery Engine.
+ */
+
+const TARGET_EMAIL = 'beakimhospitalitygroup@gmail.com';
+
+function escapeHtml(value) {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function buildLeadEmailContent(payload) {
+  const leadRef = String(payload.leadRef || payload.idempotencyKey || `WEB-${Date.now()}`).trim();
+  const guestName = String(payload.guestName || '').trim();
+  const guestPhone = String(payload.guestPhone || '').trim();
+  const guestEmail = String(payload.guestEmail || '').trim();
+  const propertyName = String(payload.propertyName || 'Beakim Hospitality').trim();
+  const unitPreference = String(payload.unitPreference || propertyName).trim();
+  const checkInDate = String(payload.checkInDate || '').trim();
+  const checkOutDate = String(payload.checkOutDate || '').trim();
+  const adults = Number(payload.adults) || 1;
+  const children = Number(payload.children) || 0;
+  const unitsCount = Math.max(1, Number(payload.unitsCount) || 1);
+  const estimatedTotal = Number(payload.estimatedTotal) || 0;
+  const preferredContactMethod = String(payload.preferredContactMethod || 'WhatsApp / Text').trim();
+  const selectedAddons = Array.isArray(payload.selectedAddons) ? payload.selectedAddons : [];
+  const mealPlan = selectedAddons.some(a => /breakfast/i.test(String(a))) ? 'Bed & Breakfast' : 'Bed Only';
+  const specialRequests = String(payload.specialRequests || '').trim();
+  const sourceUrl = String(payload.sourceUrl || '').trim();
+  const idempotencyKey = String(payload.idempotencyKey || '').trim();
+
+  const subject = `[${propertyName}] 🛎️ New Lead ${leadRef}: ${guestName} (Prefers ${preferredContactMethod})`;
+
+  // Plain-text fields match extractInquiryFromEmailText() in Beakim CRM/lib/gmail-lead-recovery.js
+  const text = [
+    `New Booking Lead ${leadRef} from ${guestName}`,
+    `Lead Reference: ${leadRef}`,
+    `Guest Name: ${guestName}`,
+    `Contact Phone: ${guestPhone}`,
+    `Guest Email: ${guestEmail || 'Not provided'}`,
+    `Preferred Contact: ${preferredContactMethod}`,
+    `Property: ${propertyName}`,
+    `Unit Preference: ${unitPreference}`,
+    `Stay Dates: ${checkInDate} to ${checkOutDate}`,
+    `Guests: ${adults} Adults, ${children} Children`,
+    `Units: ${unitsCount}`,
+    `Meal Plan: ${mealPlan}`,
+    `Estimated Total: KES ${estimatedTotal.toLocaleString('en-KE')}`,
+    `Special Requests: ${specialRequests || 'None'}`,
+    `Idempotency Key: ${idempotencyKey || 'N/A'}`,
+    `Source URL: ${sourceUrl || 'Website'}`,
+    `Ref: ${leadRef}`
+  ].join('\n');
+
+  const html = `
+    <div style="font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;max-width:600px;margin:0 auto;background:#0d2318;color:#f7f4ee;border:1px solid #b8965a;border-radius:12px;overflow:hidden;">
+      <div style="padding:20px 24px;border-bottom:1px solid rgba(184,150,90,0.25);background:#132d22;">
+        <div style="font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#d4b07a;font-weight:700;">Beakim Hospitality Group • Website Lead</div>
+        <h2 style="margin:6px 0 0;font-size:20px;color:#ffffff;">${escapeHtml(guestName)} — ${escapeHtml(propertyName)}</h2>
+      </div>
+      <div style="padding:20px 24px;font-size:14px;line-height:1.6;">
+        <table style="width:100%;border-collapse:collapse;">
+          <tr><td style="padding:6px 0;color:#d4b07a;width:165px;"><strong>Lead Reference:</strong></td><td style="padding:6px 0;">${escapeHtml(leadRef)}</td></tr>
+          <tr><td style="padding:6px 0;color:#d4b07a;"><strong>Guest Name:</strong></td><td style="padding:6px 0;">${escapeHtml(guestName)}</td></tr>
+          <tr><td style="padding:6px 0;color:#d4b07a;"><strong>Contact Phone:</strong></td><td style="padding:6px 0;">${escapeHtml(guestPhone)}</td></tr>
+          <tr><td style="padding:6px 0;color:#d4b07a;"><strong>Guest Email:</strong></td><td style="padding:6px 0;">${escapeHtml(guestEmail || 'Not provided')}</td></tr>
+          <tr><td style="padding:6px 0;color:#d4b07a;"><strong>Preferred Contact:</strong></td><td style="padding:6px 0;">${escapeHtml(preferredContactMethod)}</td></tr>
+          <tr><td style="padding:6px 0;color:#d4b07a;"><strong>Property:</strong></td><td style="padding:6px 0;">${escapeHtml(unitPreference)}</td></tr>
+          <tr><td style="padding:6px 0;color:#d4b07a;"><strong>Stay Dates:</strong></td><td style="padding:6px 0;">${escapeHtml(checkInDate)} to ${escapeHtml(checkOutDate)}</td></tr>
+          <tr><td style="padding:6px 0;color:#d4b07a;"><strong>Guests / Units:</strong></td><td style="padding:6px 0;">${adults} Adults, ${children} Children (${unitsCount} unit${unitsCount > 1 ? 's' : ''})</td></tr>
+          <tr><td style="padding:6px 0;color:#d4b07a;"><strong>Meal Plan:</strong></td><td style="padding:6px 0;">${escapeHtml(mealPlan)}</td></tr>
+          <tr><td style="padding:6px 0;color:#d4b07a;"><strong>Estimated Total:</strong></td><td style="padding:6px 0;font-weight:700;color:#d4b07a;">KES ${estimatedTotal.toLocaleString('en-KE')}</td></tr>
+          <tr><td style="padding:6px 0;color:#d4b07a;"><strong>Special Requests:</strong></td><td style="padding:6px 0;">${escapeHtml(specialRequests || 'None')}</td></tr>
+        </table>
+      </div>
+      <div style="padding:12px 24px;background:#132d22;border-top:1px solid rgba(184,150,90,0.2);font-size:11px;color:#b8c4bc;">
+        Idempotency Key: ${escapeHtml(idempotencyKey || 'N/A')} • Source: ${escapeHtml(sourceUrl || 'Website')}
+      </div>
+    </div>
+  `.trim();
+
+  return { leadRef, subject, text, html };
+}
+
+async function sendViaGmailSmtp({ subject, text, html, replyTo }) {
+  const nodemailer = require('nodemailer');
+  const gmailUser = (process.env.GMAIL_USER || process.env.GMAIL_RECOVERY_EMAIL || TARGET_EMAIL).trim();
+  const rawPass = process.env.GMAIL_APP_PASSWORD || process.env.GMAIL_RECOVERY_APP_PASSWORD || '';
+  const gmailPass = rawPass.replace(/\s+/g, '');
+  if (!gmailPass) return null;
+
+  const transporter = nodemailer.createTransport({
+    host: 'smtp.gmail.com',
+    port: 465,
+    secure: true,
+    auth: { user: gmailUser, pass: gmailPass }
+  });
+
+  const info = await transporter.sendMail({
+    from: `Beakim Hospitality Website <${gmailUser}>`,
+    to: TARGET_EMAIL,
+    replyTo: replyTo || undefined,
+    subject,
+    text,
+    html
+  });
+  return { provider: 'gmail_smtp', messageId: info.messageId || null };
+}
+
+async function sendViaResend({ subject, text, html, replyTo }) {
+  const apiKey = (process.env.RESEND_API_KEY || '').trim();
+  if (!apiKey) return null;
+
+  const res = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${apiKey}`,
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({
+      from: process.env.RESEND_FROM_EMAIL || `Beakim Hospitality Website <${TARGET_EMAIL}>`,
+      to: [TARGET_EMAIL],
+      reply_to: replyTo || undefined,
+      subject,
+      text,
+      html
+    })
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new Error(data.message || `Resend failed with HTTP ${res.status}`);
+  }
+  return { provider: 'resend', messageId: data.id || null };
+}
+
+async function handler(req, res) {
+  if (req.method === 'OPTIONS') {
+    return res.status(204).end();
+  }
+  if (req.method !== 'POST') {
+    return res.status(405).json({ success: false, error: 'Method not allowed' });
+  }
+
+  try {
+    const payload = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
+
+    if (payload.hp_field || payload.website_hp) {
+      return res.status(400).json({ success: false, error: 'Automated bot submission detected' });
+    }
+    if (!payload.guestName || !payload.guestPhone || !payload.checkInDate || !payload.checkOutDate) {
+      return res.status(400).json({ success: false, error: 'Missing required lead fields' });
+    }
+
+    const emailContent = buildLeadEmailContent(payload);
+    const replyTo = payload.guestEmail && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(payload.guestEmail).trim())
+      ? String(payload.guestEmail).trim()
+      : undefined;
+
+    const delivery = (await sendViaGmailSmtp({ ...emailContent, replyTo }))
+      || (await sendViaResend({ ...emailContent, replyTo }));
+
+    if (!delivery) {
+      return res.status(503).json({
+        success: false,
+        code: 'EMAIL_NOT_CONFIGURED',
+        error: 'Email credentials (GMAIL_APP_PASSWORD or RESEND_API_KEY) are not configured on this deployment.'
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      leadRef: emailContent.leadRef,
+      provider: delivery.provider,
+      messageId: delivery.messageId
+    });
+  } catch (err) {
+    return res.status(500).json({ success: false, error: err.message || 'Failed to send lead email' });
+  }
+}
+
+module.exports = handler;
+module.exports.buildLeadEmailContent = buildLeadEmailContent;

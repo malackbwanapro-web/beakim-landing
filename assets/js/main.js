@@ -34,11 +34,13 @@ const APP_CONFIG = Object.freeze({
     MONTHLY_APPROXIMATION_DAYS: 30
   }),
   CRM: Object.freeze({
-    SYNC_TIMEOUT_MS: 4500,
+    SYNC_TIMEOUT_MS: 15000,
+    EMAIL_TIMEOUT_MS: 10000,
     LOCAL_ENDPOINT: "http://localhost:3005/api/public/inquiries",
     PRODUCTION_ENDPOINT: "https://crm.beakimhospitalitygroup.co.ke/api/public/inquiries",
     LOCAL_AVAILABILITY_ENDPOINT: "http://localhost:3005/api/public/availability",
     PRODUCTION_AVAILABILITY_ENDPOINT: "https://crm.beakimhospitalitygroup.co.ke/api/public/availability",
+    EMAIL_ENDPOINT: "/api/send-lead-email",
     DEFAULT_CHANNEL: "website_whatsapp"
   }),
   UI: Object.freeze({
@@ -259,11 +261,11 @@ const CrmSyncService = Object.freeze({
     return null;
   },
 
-  async sendInquiry(inquiryPayload) {
+  async sendInquiryWithStatus(inquiryPayload) {
+    let timeoutId = null;
     try {
       const endpoint = this.resolveEndpoint();
       let controller = null;
-      let timeoutId = null;
 
       if (typeof AbortController !== "undefined") {
         controller = new AbortController();
@@ -282,15 +284,54 @@ const CrmSyncService = Object.freeze({
 
       if (timeoutId) clearTimeout(timeoutId);
 
+      const data = response && typeof response.json === "function" ? await response.json().catch(() => null) : null;
       if (response && response.ok) {
-        return await response.json();
+        return { ok: true, status: response.status, data, retryable: false };
       }
+      const status = response ? response.status : 0;
+      return { ok: false, status, data, retryable: status === 0 || status >= 500 || status === 429 };
     } catch (err) {
+      if (timeoutId) clearTimeout(timeoutId);
       if (typeof console !== "undefined" && typeof console.debug === "function") {
-        console.debug("[CrmSyncService] Non-blocking intake sync bypassed:", err && err.message);
+        console.debug("[CrmSyncService] Intake sync error:", err && err.message);
       }
+      return { ok: false, status: 0, data: null, retryable: true };
     }
-    return null;
+  },
+
+  async sendInquiry(inquiryPayload) {
+    const result = await this.sendInquiryWithStatus(inquiryPayload);
+    return result.ok ? result.data : null;
+  },
+
+  async sendDirectLeadEmail(inquiryPayload) {
+    if (typeof fetch !== "function") return { ok: false, status: 0, data: null };
+    let timeoutId = null;
+    try {
+      let controller = null;
+      if (typeof AbortController !== "undefined") {
+        controller = new AbortController();
+        timeoutId = setTimeout(() => controller.abort(), APP_CONFIG.CRM.EMAIL_TIMEOUT_MS);
+      }
+      const response = await fetch(APP_CONFIG.CRM.EMAIL_ENDPOINT, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Accept": "application/json"
+        },
+        body: JSON.stringify(inquiryPayload),
+        signal: controller ? controller.signal : undefined
+      });
+      if (timeoutId) clearTimeout(timeoutId);
+      const data = response && typeof response.json === "function" ? await response.json().catch(() => null) : null;
+      return { ok: Boolean(response && response.ok), status: response ? response.status : 0, data };
+    } catch (err) {
+      if (timeoutId) clearTimeout(timeoutId);
+      if (typeof console !== "undefined" && typeof console.debug === "function") {
+        console.debug("[CrmSyncService] Direct email dispatch error:", err && err.message);
+      }
+      return { ok: false, status: 0, data: null };
+    }
   },
 
   async initiateInstantCheckout(inquiryPayload, paymentOption = "DEPOSIT") {
@@ -2008,21 +2049,65 @@ function persistPendingOfflineInquiry(inquiryId, inquiryPayload) {
   SafeStorageService.setJson(OFFLINE_STORAGE_KEY, queuedInquiries);
 }
 
-async function dispatchInquirySubmission(inquiryPayload) {
-  try {
-    const result = await CrmSyncService.sendInquiry(inquiryPayload);
-    if (result && result.inquiry && result.inquiry.id) {
-      return result.inquiry.id;
+async function dispatchInquirySubmission(inquiryPayload, maxAttempts = 2) {
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    try {
+      const res = await CrmSyncService.sendInquiryWithStatus(inquiryPayload);
+      if (res.ok && res.data) {
+        if (res.data.inquiry && res.data.inquiry.id) return res.data.inquiry.id;
+        if (res.data.id) return res.data.id;
+      }
+      if (!res.retryable || attempt === maxAttempts) {
+        return null;
+      }
+    } catch (syncError) {
+      if (typeof console !== "undefined" && typeof console.debug === "function") {
+        console.debug("[CRM Intake] Server sync exception:", syncError);
+      }
+      if (attempt === maxAttempts) return null;
     }
-    if (result && result.id) {
-      return result.id;
-    }
-  } catch (syncError) {
-    if (typeof console !== "undefined" && typeof console.debug === "function") {
-      console.debug("[CRM Intake] Server sync exception:", syncError);
-    }
+    await new Promise(resolve => setTimeout(resolve, 1000));
   }
   return null;
+}
+
+let isPendingQueueFlushing = false;
+async function flushPendingOfflineInquiries() {
+  if (isPendingQueueFlushing || typeof window === "undefined") return 0;
+  const OFFLINE_STORAGE_KEY = "beakim_pending_inquiries";
+  const queued = SafeStorageService.getJson(OFFLINE_STORAGE_KEY, []);
+  if (!Array.isArray(queued) || queued.length === 0) return 0;
+
+  isPendingQueueFlushing = true;
+  let flushedCount = 0;
+  try {
+    const remaining = [];
+    for (const item of queued) {
+      if (!item || !item.payload) continue;
+      const res = await CrmSyncService.sendInquiryWithStatus({ ...item.payload, directEmailSent: true });
+      // 200/201 = created/replayed, 409 = idempotency conflict (already recorded), 400 = permanent validation error
+      if (res.ok || res.status === 409 || res.status === 400) {
+        flushedCount++;
+      } else {
+        remaining.push(item);
+      }
+    }
+    SafeStorageService.setJson(OFFLINE_STORAGE_KEY, remaining);
+  } finally {
+    isPendingQueueFlushing = false;
+  }
+  return flushedCount;
+}
+
+if (typeof window !== "undefined" && typeof window.addEventListener === "function") {
+  window.addEventListener("online", () => { flushPendingOfflineInquiries(); });
+  if (typeof document !== "undefined") {
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", () => { flushPendingOfflineInquiries(); }, { once: true });
+    } else {
+      flushPendingOfflineInquiries();
+    }
+  }
 }
 
 async function confirmAndSubmitInquiry() {
@@ -2032,12 +2117,35 @@ async function confirmAndSubmitInquiry() {
   setInquirySubmissionBusy(true);
 
   try {
-    const inquiryId = await dispatchInquirySubmission(currentActiveInquiry.inquiryPayload);
+    const draftId = generateFallbackInquiryId();
+    const crmPayload = { ...currentActiveInquiry.inquiryPayload, directEmailSent: true };
+    const emailPayload = { ...currentActiveInquiry.inquiryPayload, leadRef: draftId };
+
+    // Parallel dispatch: CRM intake (with retry) + independent direct email to beakimhospitalitygroup@gmail.com
+    const [crmSettled, emailSettled] = await Promise.allSettled([
+      dispatchInquirySubmission(crmPayload),
+      CrmSyncService.sendDirectLeadEmail(emailPayload)
+    ]);
+
+    const inquiryId = crmSettled.status === "fulfilled" ? crmSettled.value : null;
+    const emailOk = emailSettled.status === "fulfilled" && Boolean(emailSettled.value && emailSettled.value.ok);
 
     if (!inquiryId) {
-      // Dispatch failed or network unreachable. Preserve draft locally with offline marker
-      const draftId = generateFallbackInquiryId();
-      persistPendingOfflineInquiry(draftId, currentActiveInquiry.inquiryPayload);
+      // Preserve draft in localStorage for automatic background CRM replay
+      persistPendingOfflineInquiry(draftId, crmPayload);
+
+      if (emailOk) {
+        // Direct email to reservations succeeded even though CRM was unreachable: confirm to guest
+        const fallbackRef = (emailSettled.value.data && emailSettled.value.data.leadRef) || draftId;
+        renderInquirySuccessReceipt(currentActiveInquiry, fallbackRef);
+        trackBookingFunnelEvent("inquiry_submitted", {
+          property_name: currentActiveInquiry.property,
+          inquiry_id: fallbackRef,
+          channel: "direct_email_fallback"
+        });
+        return;
+      }
+
       setInquirySubmissionBusy(false);
       renderInquiryNetworkFailure(currentActiveInquiry);
       return;
@@ -4037,6 +4145,8 @@ if (typeof module !== "undefined" && module.exports) {
     initializeCleanHashScrolling,
     triggerLiveAvailabilityCheck,
     confirmAndSubmitInquiry,
+    dispatchInquirySubmission,
+    flushPendingOfflineInquiries,
     renderInquirySuccessReceipt,
     initializeConciergeHesitationEngine,
     initializeScrollRevealEngine,

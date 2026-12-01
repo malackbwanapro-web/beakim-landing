@@ -60,7 +60,7 @@ assert.strictEqual(APP_CONFIG.SOCIAL.FACEBOOK, "https://web.facebook.com/beakimh
 assert.strictEqual(APP_CONFIG.SOCIAL.X, "https://x.com/BeakimGroup");
 assert.strictEqual(APP_CONFIG.SOCIAL.TIKTOK, "https://www.tiktok.com/@beakimhospitalitygroup");
 assert.strictEqual(APP_CONFIG.SOCIAL.YOUTUBE, "https://www.youtube.com/@BeakimHospitalityGroup");
-assert.strictEqual(APP_CONFIG.CRM.SYNC_TIMEOUT_MS, 4500);
+assert.strictEqual(APP_CONFIG.CRM.SYNC_TIMEOUT_MS, 15000);
 assert.strictEqual(APP_CONFIG.UI.BUTTON_COOLDOWN_MS, 1800);
 assert.strictEqual(Object.isFrozen(APP_CONFIG), true);
 assert.strictEqual(Object.isFrozen(APP_CONFIG.CONTACT), true);
@@ -1643,5 +1643,47 @@ console.log("41. Testing Pesapal Online Payment & 50% vs 100% Toggle Engine...")
 }
 console.log("   ✅ Pesapal Online Payment & 50% vs 100% Toggle Engine asserted with 100% resilience.");
 
-console.log("\n🎉 ALL 41 CLEAN CODE UNIT TESTS PASSED WITH 100% SUCCESS!\n");
+// ── 42. TEST: INDEPENDENT LEAD EMAIL FALLBACK, CRM RETRY & GMAIL RECOVERY PARITY ──
+console.log("42. Testing Independent Lead Email Fallback, CRM Retry & Gmail Recovery Parity...");
+{
+  const { buildLeadEmailContent } = require("../api/send-lead-email");
+  const { extractInquiryFromEmailText, isLeadCandidate } = require("../Beakim CRM/lib/gmail-lead-recovery");
+
+  const emailContent = buildLeadEmailContent({
+    leadRef: "WB-OFFLINE-261201-4242",
+    guestName: "Malack Bwana Test",
+    guestPhone: "+254712345678",
+    guestEmail: "malack@example.com",
+    propertyName: "Beakim Darad - Standard Room (With AC)",
+    unitPreference: "Beakim Darad - Standard Room (With AC)",
+    checkInDate: "2026-12-08",
+    checkOutDate: "2026-12-11",
+    adults: 2,
+    children: 0,
+    unitsCount: 1,
+    estimatedTotal: 15000,
+    preferredContactMethod: "WhatsApp / Text",
+    selectedAddons: [],
+    specialRequests: "Late check-in",
+    idempotencyKey: "IDEMP-TEST-123"
+  });
+
+  assert.ok(emailContent.subject.includes("New Lead WB-OFFLINE-261201-4242"), "Subject must include lead reference");
+  assert.strictEqual(isLeadCandidate(emailContent.subject, emailContent.text, "beakimhospitalitygroup@gmail.com"), true, "CRM Gmail recovery must recognize website fallback email as a valid lead");
+  const recovered = extractInquiryFromEmailText(emailContent.subject, emailContent.text, "beakimhospitalitygroup@gmail.com");
+  assert.strictEqual(recovered.guestName, "Malack Bwana Test");
+  assert.strictEqual(recovered.guestPhone, "+254712345678");
+  assert.strictEqual(recovered.checkInDate, "2026-12-08");
+  assert.strictEqual(recovered.checkOutDate, "2026-12-11");
+  assert.strictEqual(recovered.propertyId, "prop-2");
+
+  const mainExports = require("../assets/js/main");
+  assert.strictEqual(typeof CrmSyncService.sendInquiryWithStatus, "function", "CrmSyncService must expose sendInquiryWithStatus");
+  assert.strictEqual(typeof CrmSyncService.sendDirectLeadEmail, "function", "CrmSyncService must expose sendDirectLeadEmail");
+  assert.strictEqual(typeof mainExports.flushPendingOfflineInquiries, "function", "main.js must export flushPendingOfflineInquiries");
+  assert.strictEqual(typeof mainExports.dispatchInquirySubmission, "function", "main.js must export dispatchInquirySubmission");
+}
+console.log("   ✅ Independent Lead Email Fallback, CRM Retry & Gmail Recovery Parity verified 100%.");
+
+console.log("\n🎉 ALL 42 CLEAN CODE UNIT TESTS PASSED WITH 100% SUCCESS!\n");
 
