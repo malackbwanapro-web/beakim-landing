@@ -2,8 +2,12 @@
  * Independent Website Lead Email Sender (Vercel Serverless Function)
  * Compiles structured lead details and sends them directly to
  * beakimhospitalitygroup@gmail.com regardless of CRM server availability.
+ * Zero external npm dependencies (uses Node.js built-in `tls`) so it always
+ * runs cleanly on Vercel static/serverless deployments.
  * Formatted to be 100% parseable by Beakim CRM's Gmail Lead Recovery Engine.
  */
+
+const tls = require('tls');
 
 const TARGET_EMAIL = 'beakimhospitalitygroup@gmail.com';
 
@@ -89,29 +93,110 @@ function buildLeadEmailContent(payload) {
   return { leadRef, subject, text, html };
 }
 
-async function sendViaGmailSmtp({ subject, text, html, replyTo }) {
-  const nodemailer = require('nodemailer');
+function encodeMimeHeader(value) {
+  const str = String(value || '');
+  return /^[\x20-\x7E]*$/.test(str) ? str : `=?UTF-8?B?${Buffer.from(str, 'utf8').toString('base64')}?=`;
+}
+
+function buildMimeMessage({ from, to, replyTo, subject, text, html }) {
+  const boundary = `beakim_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+  const headers = [
+    `From: Beakim Hospitality Website <${from}>`,
+    `To: <${to}>`,
+    ...(replyTo ? [`Reply-To: <${replyTo}>`] : []),
+    `Subject: ${encodeMimeHeader(subject)}`,
+    'MIME-Version: 1.0',
+    `Content-Type: multipart/alternative; boundary="${boundary}"`
+  ];
+
+  const body = [
+    ...headers,
+    '',
+    `--${boundary}`,
+    'Content-Type: text/plain; charset="UTF-8"',
+    'Content-Transfer-Encoding: base64',
+    '',
+    Buffer.from(text, 'utf8').toString('base64').replace(/(.{76})/g, '$1\r\n'),
+    '',
+    `--${boundary}`,
+    'Content-Type: text/html; charset="UTF-8"',
+    'Content-Transfer-Encoding: base64',
+    '',
+    Buffer.from(html, 'utf8').toString('base64').replace(/(.{76})/g, '$1\r\n'),
+    '',
+    `--${boundary}--`,
+    ''
+  ].join('\r\n');
+
+  // Dot-stuff lines beginning with '.' per RFC 5321
+  return body.replace(/^\./gm, '..');
+}
+
+function sendViaGmailSmtp({ subject, text, html, replyTo }) {
   const gmailUser = (process.env.GMAIL_USER || process.env.GMAIL_RECOVERY_EMAIL || TARGET_EMAIL).trim();
   const rawPass = process.env.GMAIL_APP_PASSWORD || process.env.GMAIL_RECOVERY_APP_PASSWORD || '';
   const gmailPass = rawPass.replace(/\s+/g, '');
-  if (!gmailPass) return null;
+  if (!gmailPass) return Promise.resolve(null);
 
-  const transporter = nodemailer.createTransport({
-    host: 'smtp.gmail.com',
-    port: 465,
-    secure: true,
-    auth: { user: gmailUser, pass: gmailPass }
-  });
-
-  const info = await transporter.sendMail({
-    from: `Beakim Hospitality Website <${gmailUser}>`,
+  const mimePayload = buildMimeMessage({
+    from: gmailUser,
     to: TARGET_EMAIL,
-    replyTo: replyTo || undefined,
+    replyTo,
     subject,
     text,
     html
   });
-  return { provider: 'gmail_smtp', messageId: info.messageId || null };
+
+  return new Promise((resolve, reject) => {
+    const socket = tls.connect(465, 'smtp.gmail.com', { servername: 'smtp.gmail.com' });
+    let buffer = '';
+    let step = 0;
+    let settled = false;
+
+    const finish = (err, result) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      try { socket.destroy(); } catch (_) {}
+      if (err) reject(err);
+      else resolve(result);
+    };
+
+    const timer = setTimeout(() => finish(new Error('Gmail SMTP timeout')), 8500);
+    socket.on('error', err => finish(err));
+
+    const commands = [
+      () => `EHLO beakimhospitalitygroup.co.ke\r\n`,
+      () => `AUTH LOGIN\r\n`,
+      () => `${Buffer.from(gmailUser, 'utf8').toString('base64')}\r\n`,
+      () => `${Buffer.from(gmailPass, 'utf8').toString('base64')}\r\n`,
+      () => `MAIL FROM:<${gmailUser}>\r\n`,
+      () => `RCPT TO:<${TARGET_EMAIL}>\r\n`,
+      () => `DATA\r\n`,
+      () => `${mimePayload}\r\n.\r\n`,
+      () => `QUIT\r\n`
+    ];
+
+    socket.on('data', chunk => {
+      buffer += chunk.toString('utf8');
+      const lines = buffer.split(/\r?\n/);
+      buffer = lines.pop();
+
+      for (const line of lines) {
+        if (!line || /^\d{3}-/.test(line)) continue;
+        const code = parseInt(line.slice(0, 3), 10);
+        if (Number.isNaN(code) || code >= 400) {
+          return finish(new Error(`SMTP error at step ${step}: ${line}`));
+        }
+        if (step < commands.length) {
+          socket.write(commands[step]());
+          step++;
+        } else {
+          return finish(null, { provider: 'gmail_smtp_tls', messageId: line });
+        }
+      }
+    });
+  });
 }
 
 async function sendViaResend({ subject, text, html, replyTo }) {
