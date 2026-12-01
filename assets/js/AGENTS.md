@@ -76,3 +76,9 @@ Integrated official Pesapal v3 gateway directly into the public booking engine a
 - `showInquiryReviewModal` provides an interactive 50% vs 100% toggle inside the modal, switching between `confirmAndInitiatePesapalCheckout()` and `confirmAndSubmitInquiry()`.
 - `confirmAndInitiatePesapalCheckout()` calls `CrmSyncService.initiateInstantCheckout` (`action: 'instant-checkout'`), sets busy spinner state, and redirects the guest to Pesapal hosted checkout with fallback to `renderInquiryNetworkFailure` on network exception.
 - `renderInquirySuccessReceipt` includes a secondary instant pay action (`initiateInstantCheckoutFromReceipt`) for guests who submitted an inquiry and decide to pay online immediately.
+
+## Clean Code Refactoring Pass — 1 December 2026
+- Centralized payment literals (`METHODS`, `OPTIONS`, `DEPOSIT_RATIO`, `CHECKOUT_TIMEOUT_MS`, `RETRY_DELAY_MS`) under frozen `APP_CONFIG.PAYMENT`.
+- Extracted pure predicates `isPesapalPaymentSelected(summary)` and `isFullPaymentSelected(summary)` and removed identical-branch ternary in `renderInquiryCostBreakdown`.
+- Decomposed `handleDateOrAddonChange` into `syncBreakfastSummaryRow(totals)` and `syncPesapalSummaryPanel(totals)`, and decomposed `showInquiryReviewModal` into `renderModalPaymentToggle` and `renderModalActionFooter`.
+- Replaced inline `style.cssText` in `initializeDemoModeBanner()` with Tailwind utility classes.

@@ -48,6 +48,19 @@ const APP_CONFIG = Object.freeze({
     DEFAULT_TOAST_DURATION_MS: 3500,
     VALIDATION_TOAST_DURATION_MS: 4500
   }),
+  PAYMENT: Object.freeze({
+    METHODS: Object.freeze({
+      PESAPAL: "pesapal",
+      INQUIRY: "inquiry"
+    }),
+    OPTIONS: Object.freeze({
+      DEPOSIT_50: "DEPOSIT_50",
+      FULL_100: "FULL_100"
+    }),
+    DEPOSIT_RATIO: 0.5,
+    CHECKOUT_TIMEOUT_MS: 15000,
+    RETRY_DELAY_MS: 1000
+  }),
   TIME: Object.freeze({
     IANA_TIMEZONE: "Africa/Nairobi",
     HOURS_OFFSET_UTC: 3,
@@ -342,7 +355,7 @@ const CrmSyncService = Object.freeze({
 
       if (typeof AbortController !== "undefined") {
         controller = new AbortController();
-        timeoutId = setTimeout(() => controller.abort(), 15000);
+        timeoutId = setTimeout(() => controller.abort(), APP_CONFIG.PAYMENT.CHECKOUT_TIMEOUT_MS);
       }
 
       const response = await fetch(endpoint, {
@@ -544,7 +557,7 @@ function calculateReservationTotals({ pricingSummary, adultsCount = 1, hasBreakf
     ? `KSh ${grandTotal.toLocaleString()}`
     : (pricingSummary ? pricingSummary.formattedTotal : "Invalid Dates");
 
-  const depositDue = Math.round(grandTotal * 0.5);
+  const depositDue = Math.round(grandTotal * APP_CONFIG.PAYMENT.DEPOSIT_RATIO);
   const formattedDepositDue = isValid ? `KSh ${depositDue.toLocaleString()}` : formattedGrandTotal;
   const balanceDue = grandTotal - depositDue;
   const formattedBalanceDue = isValid ? `KSh ${balanceDue.toLocaleString()}` : formattedGrandTotal;
@@ -1392,6 +1405,17 @@ function handleDateOrAddonChange() {
     unitsCount
   });
 
+  syncBreakfastSummaryRow(totals);
+  renderPriceSummary({
+    ...pricingSummary,
+    totalCost: totals.grandTotal,
+    formattedTotal: totals.formattedGrandTotal
+  });
+  syncPesapalSummaryPanel(totals);
+  triggerLiveAvailabilityCheck();
+}
+
+function syncBreakfastSummaryRow(totals) {
   const breakfastRow = document.getElementById("summary-breakfast-row");
   const breakfastCostElem = document.getElementById("summary-breakfast-cost");
   const breakfastLabelElem = document.getElementById("summary-breakfast-label");
@@ -1402,28 +1426,21 @@ function handleDateOrAddonChange() {
     if (breakfastLabelElem && totals.breakfastRate > 0) {
       breakfastLabelElem.textContent = `🍳 Coastal Breakfast Add-on (@ KSh ${totals.breakfastRate.toLocaleString()}/person/day):`;
     }
-  } else {
-    if (breakfastRow) breakfastRow.classList.add("hidden");
+  } else if (breakfastRow) {
+    breakfastRow.classList.add("hidden");
   }
+}
 
-  renderPriceSummary({
-    ...pricingSummary,
-    totalCost: totals.grandTotal,
-    formattedTotal: totals.formattedGrandTotal
-  });
-
-  // Update Pesapal Badges in the form toggle
+function syncPesapalSummaryPanel(totals) {
   const depositBadge = document.getElementById("pesapal-deposit-amount-badge");
   const fullBadge = document.getElementById("pesapal-full-amount-badge");
   if (depositBadge) depositBadge.textContent = totals.isValid ? totals.formattedDepositDue : "50%";
   if (fullBadge) fullBadge.textContent = totals.isValid ? totals.formattedGrandTotal : "100%";
 
-  // Update Live Pricing Due Today Row and CTA
   const paymentMethodRadio = typeof document !== "undefined" ? document.querySelector('input[name="payment-method-preference"]:checked') : null;
-  const paymentMethod = paymentMethodRadio ? paymentMethodRadio.value : "pesapal";
-
+  const paymentMethod = paymentMethodRadio ? paymentMethodRadio.value : APP_CONFIG.PAYMENT.METHODS.PESAPAL;
   const paymentAmountRadio = typeof document !== "undefined" ? document.querySelector('input[name="payment-amount-option"]:checked') : null;
-  const paymentAmountOption = paymentAmountRadio ? paymentAmountRadio.value : "DEPOSIT_50";
+  const paymentAmountOption = paymentAmountRadio ? paymentAmountRadio.value : APP_CONFIG.PAYMENT.OPTIONS.DEPOSIT_50;
 
   const dueTodayRow = document.getElementById("summary-due-today-row");
   const dueTodayLabel = document.getElementById("summary-due-today-label");
@@ -1433,29 +1450,25 @@ function handleDateOrAddonChange() {
   const submitBtnText = document.getElementById("booking-submit-btn-text");
 
   if (dueTodayRow) dueTodayRow.classList.remove("hidden");
-  if (paymentMethod === "pesapal") {
-    if (paymentAmountOption === "FULL_100") {
-      if (dueTodayLabel) dueTodayLabel.textContent = "🔒 Due Now via Pesapal (100%):";
-      if (dueTodayAmount) dueTodayAmount.textContent = totals.isValid ? totals.formattedGrandTotal : "KSh 0";
-      if (balanceLabel) balanceLabel.textContent = "Balance due at check-in:";
-      if (balanceAmount) balanceAmount.textContent = "KSh 0 (Fully Cleared)";
-      if (submitBtnText) submitBtnText.textContent = totals.isValid ? `Proceed to Pay ${totals.formattedGrandTotal} via Pesapal →` : "Proceed to Review & Pay via Pesapal →";
-    } else {
-      if (dueTodayLabel) dueTodayLabel.textContent = "🔒 Deposit Due Now (50% Pesapal):";
-      if (dueTodayAmount) dueTodayAmount.textContent = totals.isValid ? totals.formattedDepositDue : "KSh 0";
-      if (balanceLabel) balanceLabel.textContent = "Balance due at check-in:";
-      if (balanceAmount) balanceAmount.textContent = totals.isValid ? totals.formattedBalanceDue : "KSh 0";
-      if (submitBtnText) submitBtnText.textContent = totals.isValid ? `Proceed to Pay ${totals.formattedDepositDue} Deposit via Pesapal →` : "Proceed to Review & Pay via Pesapal →";
+  if (paymentMethod === APP_CONFIG.PAYMENT.METHODS.PESAPAL) {
+    const isFullPayment = paymentAmountOption === APP_CONFIG.PAYMENT.OPTIONS.FULL_100;
+    if (dueTodayLabel) dueTodayLabel.textContent = isFullPayment ? "🔒 Due Now via Pesapal (100%):" : "🔒 Deposit Due Now (50% Pesapal):";
+    if (dueTodayAmount) dueTodayAmount.textContent = totals.isValid ? (isFullPayment ? totals.formattedGrandTotal : totals.formattedDepositDue) : "KSh 0";
+    if (balanceLabel) balanceLabel.textContent = "Balance due at check-in:";
+    if (balanceAmount) balanceAmount.textContent = isFullPayment ? "KSh 0 (Fully Cleared)" : (totals.isValid ? totals.formattedBalanceDue : "KSh 0");
+    if (submitBtnText) {
+      submitBtnText.textContent = totals.isValid
+        ? (isFullPayment ? `Proceed to Pay ${totals.formattedGrandTotal} via Pesapal →` : `Proceed to Pay ${totals.formattedDepositDue} Deposit via Pesapal →`)
+        : "Proceed to Review & Pay via Pesapal →";
     }
-  } else {
-    if (dueTodayLabel) dueTodayLabel.textContent = "💬 Due Today (Request & Pay Later):";
-    if (dueTodayAmount) dueTodayAmount.textContent = "KSh 0";
-    if (balanceLabel) balanceLabel.textContent = "Pay upon host confirmation:";
-    if (balanceAmount) balanceAmount.textContent = totals.isValid ? `${totals.formattedDepositDue} (50% Deposit)` : "50% Deposit";
-    if (submitBtnText) submitBtnText.textContent = "Proceed to Review & Confirm Stay →";
+    return;
   }
 
-  triggerLiveAvailabilityCheck();
+  if (dueTodayLabel) dueTodayLabel.textContent = "💬 Due Today (Request & Pay Later):";
+  if (dueTodayAmount) dueTodayAmount.textContent = "KSh 0";
+  if (balanceLabel) balanceLabel.textContent = "Pay upon host confirmation:";
+  if (balanceAmount) balanceAmount.textContent = totals.isValid ? `${totals.formattedDepositDue} (50% Deposit)` : "50% Deposit";
+  if (submitBtnText) submitBtnText.textContent = "Proceed to Review & Confirm Stay →";
 }
 
 /**
@@ -2415,21 +2428,21 @@ function renderInquiryCostBreakdown(inquirySummary) {
       <div class="flex justify-between items-center gap-3 pt-3 border-t-2 border-line-accent/35 mt-1">
         <div>
           <span class="font-bold text-ink-main text-xs sm:text-sm block">Total Estimated Amount</span>
-          <span class="text-[10px] text-muted-60 block">${(inquirySummary.paymentMethodPreference || "pesapal") === "pesapal" ? (((inquirySummary.paymentAmountOption || "DEPOSIT_50") === "FULL_100") ? "🔒 Direct online payment via Pesapal (100% full stay)" : "🔒 Pay 50% deposit now • Balance due at check-in") : "🔒 No payment right now • Pay 50% deposit upon host confirmation"}</span>
+          <span class="text-[10px] text-muted-60 block">${isPesapalPaymentSelected(inquirySummary) ? (isFullPaymentSelected(inquirySummary) ? "🔒 Direct online payment via Pesapal (100% full stay)" : "🔒 Pay 50% deposit now • Balance due at check-in") : "🔒 No payment right now • Pay 50% deposit upon host confirmation"}</span>
         </div>
         <span class="font-display font-bold text-ink-gold text-base sm:text-lg text-right shrink-0">${inquirySummary.estimatedTotal}</span>
       </div>
 
-      ${(inquirySummary.paymentMethodPreference || "pesapal") === "pesapal" ? `
+      ${isPesapalPaymentSelected(inquirySummary) ? `
       <!-- Pesapal Payment Schedule -->
       <div class="pt-2 border-t border-line-accent/20 bg-champagne/10 -mx-3.5 p-3 rounded-xl space-y-1 text-xs">
         <div class="flex justify-between items-center">
-          <span class="font-bold text-ink-main">${((inquirySummary.paymentAmountOption || "DEPOSIT_50") === "FULL_100") ? "Due Today (100% Full Payment):" : "Deposit Due Today (50% Pesapal):"}</span>
-          <span class="font-bold text-ink-gold font-mono">${((inquirySummary.paymentAmountOption || "DEPOSIT_50") === "FULL_100") ? (inquirySummary.estimatedTotal || totals.formattedGrandTotal) : (totals.formattedDepositDue || "50% Deposit")}</span>
+          <span class="font-bold text-ink-main">${isFullPaymentSelected(inquirySummary) ? "Due Today (100% Full Payment):" : "Deposit Due Today (50% Pesapal):"}</span>
+          <span class="font-bold text-ink-gold font-mono">${isFullPaymentSelected(inquirySummary) ? (inquirySummary.estimatedTotal || totals.formattedGrandTotal) : (totals.formattedDepositDue || "50% Deposit")}</span>
         </div>
         <div class="flex justify-between items-center text-[11px] text-muted-70">
-          <span>${((inquirySummary.paymentAmountOption || "DEPOSIT_50") === "FULL_100") ? "Balance Due at Check-In:" : "Balance Due at Check-In:"}</span>
-          <span class="font-mono font-medium">${((inquirySummary.paymentAmountOption || "DEPOSIT_50") === "FULL_100") ? "KSh 0 (Fully Cleared)" : (totals.formattedBalanceDue || "50% Balance")}</span>
+          <span>Balance Due at Check-In:</span>
+          <span class="font-mono font-medium">${isFullPaymentSelected(inquirySummary) ? "KSh 0 (Fully Cleared)" : (totals.formattedBalanceDue || "50% Balance")}</span>
         </div>
       </div>
       ` : ""}
@@ -2445,6 +2458,91 @@ function renderInquiryCostBreakdown(inquirySummary) {
         </p>
       </div>
     </div>
+  `;
+}
+
+function isPesapalPaymentSelected(inquirySummary) {
+  return (inquirySummary && inquirySummary.paymentMethodPreference || APP_CONFIG.PAYMENT.METHODS.PESAPAL) === APP_CONFIG.PAYMENT.METHODS.PESAPAL;
+}
+
+function isFullPaymentSelected(inquirySummary) {
+  return (inquirySummary && inquirySummary.paymentAmountOption || APP_CONFIG.PAYMENT.OPTIONS.DEPOSIT_50) === APP_CONFIG.PAYMENT.OPTIONS.FULL_100;
+}
+
+function renderModalPaymentToggle({ isPesapal, isFull, depositDue, fullAmount }) {
+  if (isPesapal) {
+    return `
+        <div class="bg-raised/70 rounded-xl p-3.5 border border-line-accent/25 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold text-ink-gold uppercase tracking-wider flex items-center gap-1.5">
+              <span>💳</span> Payment Option (Pesapal Gateway)
+            </span>
+            <button type="button" onclick="switchModalPaymentMethod()" class="text-[10px] text-ink-gold/80 hover:text-ink-gold underline cursor-pointer">
+              Switch to Pay Later
+            </button>
+          </div>
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <button type="button" onclick="switchModalPaymentAmount('${APP_CONFIG.PAYMENT.OPTIONS.DEPOSIT_50}')"
+                    class="p-2.5 rounded-lg border text-left transition cursor-pointer ${!isFull ? 'border-line-accent bg-champagne/25 shadow-xs font-bold' : 'border-line-accent/20 bg-canvas/60 hover:border-line-accent/50'}">
+              <div class="flex items-center justify-between">
+                <span class="text-ink-main">50% Deposit</span>
+                <span class="text-[11px] font-mono font-bold text-ink-gold">${depositDue}</span>
+              </div>
+              <span class="text-[10px] text-muted-60 block mt-0.5 font-normal">Balance at check-in</span>
+            </button>
+            <button type="button" onclick="switchModalPaymentAmount('${APP_CONFIG.PAYMENT.OPTIONS.FULL_100}')"
+                    class="p-2.5 rounded-lg border text-left transition cursor-pointer ${isFull ? 'border-line-accent bg-champagne/25 shadow-xs font-bold' : 'border-line-accent/20 bg-canvas/60 hover:border-line-accent/50'}">
+              <div class="flex items-center justify-between">
+                <span class="text-ink-main">100% Full</span>
+                <span class="text-[11px] font-mono font-bold text-ink-gold">${fullAmount}</span>
+              </div>
+              <span class="text-[10px] text-muted-60 block mt-0.5 font-normal">Zero due at check-in</span>
+            </button>
+          </div>
+        </div>
+    `;
+  }
+  return `
+        <div class="bg-raised/70 rounded-xl p-3.5 border border-line-accent/25 flex items-center justify-between text-xs">
+          <div>
+            <span class="text-[11px] font-bold text-ink-gold uppercase tracking-wider block">💬 Request &amp; Pay Later</span>
+            <span class="text-[10px] text-muted-60 block">Desk reviews dates &amp; sends confirmation link</span>
+          </div>
+          <button type="button" onclick="switchModalPaymentMethod()" class="${PESAPAL_ONLINE_ENABLED ? "" : "hidden "}text-[11px] font-bold text-ink-gold bg-champagne/15 hover:bg-champagne/25 border border-line-accent/30 px-2.5 py-1.5 rounded-lg transition cursor-pointer">
+            💳 Pay via Pesapal Instead
+          </button>
+        </div>
+  `;
+}
+
+function renderModalActionFooter({ isPesapal, isFull, depositDue, fullAmount }) {
+  const primaryButtonHtml = isPesapal
+    ? `<button type="button" id="confirm-submit-inquiry-btn" onclick="confirmAndInitiatePesapalCheckout()"
+                class="w-full bg-champagne hover:bg-champagne/90 text-deep-forest py-3.5 px-5 rounded-xl font-bold tracking-wider uppercase transition duration-300 shadow-xl flex items-center justify-center gap-2 text-xs sm:text-sm cursor-pointer active:scale-[0.99]">
+          <span class="text-base">🔒</span>
+          <span>${isFull ? `Pay ${fullAmount} Full Stay via Pesapal →` : `Pay ${depositDue} Deposit via Pesapal →`}</span>
+        </button>`
+    : `<button type="button" id="confirm-submit-inquiry-btn" onclick="confirmAndSubmitInquiry()"
+                class="w-full bg-champagne hover:bg-champagne/90 text-deep-forest py-3.5 px-5 rounded-xl font-bold tracking-wider uppercase transition duration-300 shadow-xl flex items-center justify-center gap-2 text-xs sm:text-sm cursor-pointer active:scale-[0.99]">
+          <span class="text-base">✓</span>
+          <span>Confirm &amp; Submit Reservation Inquiry</span>
+        </button>`;
+
+  return `
+      <!-- Zone 3: Pinned Footer Actions (Always Visible) -->
+      <div class="px-5 py-4 border-t border-line-accent/20 bg-dialog-footer space-y-2.5 shrink-0">
+        ${primaryButtonHtml}
+        <div class="flex gap-2">
+          <button type="button" onclick="closeInquiryModal()"
+                  class="flex-1 bg-canvas/80 border border-line-accent/25 hover:border-line-accent text-ink-main/80 hover:text-ink-gold py-2.5 rounded-lg text-xs font-medium transition cursor-pointer">
+            ← Edit Details
+          </button>
+          <a href="${CommunicationService.getTelephoneUrl()}"
+             class="flex-1 text-center bg-canvas/80 border border-line-accent/25 hover:border-line-accent text-ink-main/80 hover:text-ink-gold py-2.5 rounded-lg text-xs font-medium transition flex items-center justify-center gap-1">
+            📞 Call Desk Direct
+          </a>
+        </div>
+      </div>
   `;
 }
 
@@ -2464,10 +2562,10 @@ function showInquiryReviewModal(inquirySummary) {
   const channelIcon = inquirySummary.preferredContactMethod && inquirySummary.preferredContactMethod.includes("WhatsApp") ? "💬" :
                       inquirySummary.preferredContactMethod && inquirySummary.preferredContactMethod.includes("Phone") ? "📞" : "✉️";
 
-  const isPesapal = (inquirySummary.paymentMethodPreference || "pesapal") === "pesapal";
-  const isFull = (inquirySummary.paymentAmountOption || "DEPOSIT_50") === "FULL_100";
+  const isPesapal = isPesapalPaymentSelected(inquirySummary);
+  const isFull = isFullPaymentSelected(inquirySummary);
   const totals = inquirySummary.totals || {};
-  const depositDue = totals.formattedDepositDue || (totals.grandTotal ? `KSh ${Math.round(totals.grandTotal * 0.5).toLocaleString()}` : "50% Deposit");
+  const depositDue = totals.formattedDepositDue || (totals.grandTotal ? `KSh ${Math.round(totals.grandTotal * APP_CONFIG.PAYMENT.DEPOSIT_RATIO).toLocaleString()}` : "50% Deposit");
   const fullAmount = totals.formattedGrandTotal || inquirySummary.estimatedTotal || "Full Amount";
 
   modalElement.innerHTML = `
@@ -2503,78 +2601,13 @@ function showInquiryReviewModal(inquirySummary) {
         </div>
 
         <!-- Payment Mode & 50% / 100% Deposit Toggle -->
-        ${isPesapal ? `
-        <div class="bg-raised/70 rounded-xl p-3.5 border border-line-accent/25 space-y-2">
-          <div class="flex items-center justify-between">
-            <span class="text-[11px] font-bold text-ink-gold uppercase tracking-wider flex items-center gap-1.5">
-              <span>💳</span> Payment Option (Pesapal Gateway)
-            </span>
-            <button type="button" onclick="switchModalPaymentMethod()" class="text-[10px] text-ink-gold/80 hover:text-ink-gold underline cursor-pointer">
-              Switch to Pay Later
-            </button>
-          </div>
-          <div class="grid grid-cols-2 gap-2 text-xs">
-            <button type="button" onclick="switchModalPaymentAmount('DEPOSIT_50')"
-                    class="p-2.5 rounded-lg border text-left transition cursor-pointer ${!isFull ? 'border-line-accent bg-champagne/25 shadow-xs font-bold' : 'border-line-accent/20 bg-canvas/60 hover:border-line-accent/50'}">
-              <div class="flex items-center justify-between">
-                <span class="text-ink-main">50% Deposit</span>
-                <span class="text-[11px] font-mono font-bold text-ink-gold">${depositDue}</span>
-              </div>
-              <span class="text-[10px] text-muted-60 block mt-0.5 font-normal">Balance at check-in</span>
-            </button>
-            <button type="button" onclick="switchModalPaymentAmount('FULL_100')"
-                    class="p-2.5 rounded-lg border text-left transition cursor-pointer ${isFull ? 'border-line-accent bg-champagne/25 shadow-xs font-bold' : 'border-line-accent/20 bg-canvas/60 hover:border-line-accent/50'}">
-              <div class="flex items-center justify-between">
-                <span class="text-ink-main">100% Full</span>
-                <span class="text-[11px] font-mono font-bold text-ink-gold">${fullAmount}</span>
-              </div>
-              <span class="text-[10px] text-muted-60 block mt-0.5 font-normal">Zero due at check-in</span>
-            </button>
-          </div>
-        </div>
-        ` : `
-        <div class="bg-raised/70 rounded-xl p-3.5 border border-line-accent/25 flex items-center justify-between text-xs">
-          <div>
-            <span class="text-[11px] font-bold text-ink-gold uppercase tracking-wider block">💬 Request &amp; Pay Later</span>
-            <span class="text-[10px] text-muted-60 block">Desk reviews dates &amp; sends confirmation link</span>
-          </div>
-          <button type="button" onclick="switchModalPaymentMethod()" class="${PESAPAL_ONLINE_ENABLED ? "" : "hidden "}text-[11px] font-bold text-ink-gold bg-champagne/15 hover:bg-champagne/25 border border-line-accent/30 px-2.5 py-1.5 rounded-lg transition cursor-pointer">
-            💳 Pay via Pesapal Instead
-          </button>
-        </div>
-        `}
+        ${renderModalPaymentToggle({ isPesapal, isFull, depositDue, fullAmount })}
 
         <!-- Transparent Itemized Cost Breakdown -->
         ${renderInquiryCostBreakdown(inquirySummary)}
       </div>
 
-      <!-- Zone 3: Pinned Footer Actions (Always Visible) -->
-      <div class="px-5 py-4 border-t border-line-accent/20 bg-dialog-footer space-y-2.5 shrink-0">
-        ${isPesapal ? `
-        <button type="button" id="confirm-submit-inquiry-btn" onclick="confirmAndInitiatePesapalCheckout()"
-                class="w-full bg-champagne hover:bg-champagne/90 text-deep-forest py-3.5 px-5 rounded-xl font-bold tracking-wider uppercase transition duration-300 shadow-xl flex items-center justify-center gap-2 text-xs sm:text-sm cursor-pointer active:scale-[0.99]">
-          <span class="text-base">🔒</span>
-          <span>${isFull ? `Pay ${fullAmount} Full Stay via Pesapal →` : `Pay ${depositDue} Deposit via Pesapal →`}</span>
-        </button>
-        ` : `
-        <button type="button" id="confirm-submit-inquiry-btn" onclick="confirmAndSubmitInquiry()"
-                class="w-full bg-champagne hover:bg-champagne/90 text-deep-forest py-3.5 px-5 rounded-xl font-bold tracking-wider uppercase transition duration-300 shadow-xl flex items-center justify-center gap-2 text-xs sm:text-sm cursor-pointer active:scale-[0.99]">
-          <span class="text-base">✓</span>
-          <span>Confirm &amp; Submit Reservation Inquiry</span>
-        </button>
-        `}
-
-        <div class="flex gap-2">
-          <button type="button" onclick="closeInquiryModal()"
-                  class="flex-1 bg-canvas/80 border border-line-accent/25 hover:border-line-accent text-ink-main/80 hover:text-ink-gold py-2.5 rounded-lg text-xs font-medium transition cursor-pointer">
-            ← Edit Details
-          </button>
-          <a href="${CommunicationService.getTelephoneUrl()}"
-             class="flex-1 text-center bg-canvas/80 border border-line-accent/25 hover:border-line-accent text-ink-main/80 hover:text-ink-gold py-2.5 rounded-lg text-xs font-medium transition flex items-center justify-center gap-1">
-            📞 Call Desk Direct
-          </a>
-        </div>
-      </div>
+      ${renderModalActionFooter({ isPesapal, isFull, depositDue, fullAmount })}
     </div>
   `;
 
@@ -3660,8 +3693,8 @@ function initializeDemoModeBanner() {
   const banner = document.createElement("div");
   banner.id = "demo-mode-badge";
   banner.setAttribute("role", "status");
-  banner.style.cssText = "position:fixed;bottom:20px;right:20px;z-index:9999;background:#0f172a;color:#fcd34d;border:1px solid #f59e0b;padding:8px 14px;border-radius:10px;font-family:sans-serif;font-size:12px;font-weight:600;display:flex;align-items:center;gap:8px;box-shadow:0 8px 24px rgba(0,0,0,0.5);";
-  banner.innerHTML = '<span>🧪 Demo / Test Mode Active</span> <a href="' + window.location.pathname + '" style="color:#94a3b8;margin-left:8px;text-decoration:underline;font-size:11px;">Exit</a>';
+  banner.className = "fixed bottom-5 right-5 z-[9999] bg-slate-900 text-amber-300 border border-amber-500 px-3.5 py-2 rounded-xl font-sans text-xs font-semibold flex items-center gap-2 shadow-2xl";
+  banner.innerHTML = `<span>🧪 Demo / Test Mode Active</span> <a href="${window.location.pathname}" class="text-slate-400 hover:text-white ml-2 underline text-[11px]">Exit</a>`;
   document.body.appendChild(banner);
 }
 
@@ -4170,6 +4203,8 @@ if (typeof module !== "undefined" && module.exports) {
     selectTowerCottages2Br,
     processValidBookingSubmission,
     showInquiryReviewModal,
+    isPesapalPaymentSelected,
+    isFullPaymentSelected,
     handlePaymentPreferenceChange,
     switchModalPaymentAmount,
     switchModalPaymentMethod,

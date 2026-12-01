@@ -1638,8 +1638,16 @@ console.log("41. Testing Pesapal Online Payment & 50% vs 100% Toggle Engine...")
     assert.ok(pageHtml.includes('id="summary-due-today-row"'), `${pageName} must contain dynamic due today row`);
   }
 
-  // 5. CrmSyncService boundary method assertion
+  // 5. CrmSyncService boundary method & centralized APP_CONFIG.PAYMENT assertions
   assert.strictEqual(typeof CrmSyncService.initiateInstantCheckout, "function", "CrmSyncService must expose initiateInstantCheckout");
+  assert.strictEqual(Object.isFrozen(APP_CONFIG.PAYMENT), true, "APP_CONFIG.PAYMENT must be strictly frozen");
+  assert.strictEqual(APP_CONFIG.PAYMENT.DEPOSIT_RATIO, 0.5);
+  assert.strictEqual(APP_CONFIG.PAYMENT.CHECKOUT_TIMEOUT_MS, 15000);
+  const { isPesapalPaymentSelected, isFullPaymentSelected } = require("../assets/js/main.js");
+  assert.strictEqual(isPesapalPaymentSelected({ paymentMethodPreference: "pesapal" }), true);
+  assert.strictEqual(isPesapalPaymentSelected({ paymentMethodPreference: "inquiry" }), false);
+  assert.strictEqual(isFullPaymentSelected({ paymentAmountOption: "FULL_100" }), true);
+  assert.strictEqual(isFullPaymentSelected({ paymentAmountOption: "DEPOSIT_50" }), false);
 }
 console.log("   ✅ Pesapal Online Payment & 50% vs 100% Toggle Engine asserted with 100% resilience.");
 
