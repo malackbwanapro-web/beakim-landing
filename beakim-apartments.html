@@ -665,6 +665,33 @@
             </div>
           </div>
 
+          <!-- ── PROMO / DISCOUNT CODE ENTRY ── -->
+          <div id="booking-promo-section" class="bg-raised/60 border border-line-accent/25 rounded-xl p-4 space-y-2">
+            <label for="promo-code-input" class="block text-[11px] font-bold uppercase tracking-wider text-ink-gold">
+              🎟️ Promo or Discount Code <span class="font-normal text-muted-60 normal-case">(Optional)</span>
+            </label>
+            <div class="flex items-stretch gap-2">
+              <input
+                type="text"
+                id="promo-code-input"
+                maxlength="24"
+                autocomplete="off"
+                placeholder="Enter code (e.g. DIANI15)"
+                onkeydown="if(event.key==='Enter'){event.preventDefault();handleApplyPromoCode();}"
+                class="flex-1 min-w-0 bg-canvas border border-line-accent/30 focus:border-line-accent rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-mono font-bold uppercase tracking-wider text-ink-main placeholder:text-muted-50 placeholder:normal-case placeholder:font-sans placeholder:font-normal focus:outline-none min-h-[44px]"
+              />
+              <button
+                type="button"
+                id="promo-apply-btn"
+                onclick="handleApplyPromoCode()"
+                class="px-4 sm:px-5 py-2.5 rounded-xl bg-champagne text-deep-forest hover:brightness-105 font-bold text-xs uppercase tracking-wider transition cursor-pointer shrink-0 min-h-[44px]"
+              >
+                Apply
+              </button>
+            </div>
+            <div id="promo-status-feedback" class="hidden" role="status" aria-live="polite"></div>
+          </div>
+
           <!-- Price Calculation Box -->
           <div class="bg-raised/60 border border-line-accent/20 rounded-xl p-5 space-y-3">
             <div class="flex justify-between items-center text-xs text-ink-main/80">
@@ -678,6 +705,10 @@
             <div class="flex justify-between items-center text-xs text-ink-main/80">
               <span>Lease Duration:</span>
               <strong id="summary-nights" class="text-ink-main">Select move-in dates</strong>
+            </div>
+            <div id="summary-promo-row" class="hidden flex justify-between items-center text-xs text-emerald-300 bg-emerald-950/60 px-2.5 py-1.5 rounded-lg border border-emerald-500/30">
+              <span id="summary-promo-label" class="font-semibold">🎟️ Promo Discount:</span>
+              <span id="summary-promo-cost" class="font-bold font-mono">-KSh 0</span>
             </div>
             <div class="border-t border-line-accent/20 pt-3 flex justify-between items-center">
               <div>

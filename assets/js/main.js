@@ -222,6 +222,7 @@ const CrmSyncService = Object.freeze({
       children: formData.children,
       unitsCount: formData.unitsCount || 1,
       estimatedTotal: grandTotal || 0,
+      promoCode: formData.promoCode || "",
       selectedAddons: formData.selectedAddons || [],
       specialRequests: formData.specialRequests || "",
       preferredContactMethod: formData.preferredContactMethod || "WhatsApp / Text",
@@ -535,7 +536,7 @@ function resolveBreakfastRate(propertyIdentifier) {
 /**
  * Pure domain function computing stay pricing plus ancillary add-ons.
  */
-function calculateReservationTotals({ pricingSummary, adultsCount = 1, hasBreakfast = false, propertyIdentifier = null, unitsCount = 1 }) {
+function calculateReservationTotals({ pricingSummary, adultsCount = 1, hasBreakfast = false, propertyIdentifier = null, unitsCount = 1, promoDiscount = 0 }) {
   const durationDays = pricingSummary && pricingSummary.durationDays > 0 ? pricingSummary.durationDays : 0;
   const singleUnitCost = pricingSummary
     ? (typeof pricingSummary.totalCost === "number"
@@ -551,15 +552,18 @@ function calculateReservationTotals({ pricingSummary, adultsCount = 1, hasBreakf
     ? breakfastRate * adultsCount * durationDays
     : 0;
   const formattedBreakfastCost = breakfastCost > 0 ? `+KSh ${breakfastCost.toLocaleString()}` : "+KSh 0";
-  const grandTotal = baseCost + breakfastCost;
+  const subtotalBeforePromo = baseCost + breakfastCost;
+  const appliedPromoDiscount = Math.max(0, Math.min(Number(promoDiscount) || 0, subtotalBeforePromo));
+  const formattedPromoDiscount = appliedPromoDiscount > 0 ? `-KSh ${appliedPromoDiscount.toLocaleString()}` : "-KSh 0";
+  const grandTotal = Math.max(0, subtotalBeforePromo - appliedPromoDiscount);
   const isValid = Boolean(pricingSummary && pricingSummary.isValidRange);
   const formattedGrandTotal = isValid
     ? `KSh ${grandTotal.toLocaleString()}`
     : (pricingSummary ? pricingSummary.formattedTotal : "Invalid Dates");
 
-  const depositDue = Math.round(grandTotal * APP_CONFIG.PAYMENT.DEPOSIT_RATIO);
+  const depositDue = Math.ceil(grandTotal * APP_CONFIG.PAYMENT.DEPOSIT_RATIO);
   const formattedDepositDue = isValid ? `KSh ${depositDue.toLocaleString()}` : formattedGrandTotal;
-  const balanceDue = grandTotal - depositDue;
+  const balanceDue = Math.max(0, grandTotal - depositDue);
   const formattedBalanceDue = isValid ? `KSh ${balanceDue.toLocaleString()}` : formattedGrandTotal;
 
   return {
@@ -568,6 +572,9 @@ function calculateReservationTotals({ pricingSummary, adultsCount = 1, hasBreakf
     breakfastRate,
     breakfastCost,
     formattedBreakfastCost,
+    subtotalBeforePromo,
+    promoDiscount: appliedPromoDiscount,
+    formattedPromoDiscount,
     grandTotal,
     formattedGrandTotal,
     depositDue,
@@ -790,17 +797,20 @@ function processValidBookingSubmission(formData) {
   const totalGuests = formData.adults + formData.children;
   const unitsCount = Math.max(1, parseInt(formData.unitsCount, 10) || 1);
 
+  const activePromo = typeof activeWebsitePromo !== "undefined" && activeWebsitePromo && activeWebsitePromo.valid ? activeWebsitePromo : null;
   const totals = calculateReservationTotals({
     pricingSummary,
     adultsCount: formData.adults,
     hasBreakfast: formData.hasBreakfast,
     propertyIdentifier: formData.property,
-    unitsCount
+    unitsCount,
+    promoDiscount: activePromo ? activePromo.discountAmount : 0
   });
 
   const preferredContactMethod = formData.preferredContactMethod || "WhatsApp / Text";
   const paymentMethodPreference = PESAPAL_ONLINE_ENABLED ? (formData.paymentMethodPreference || "pesapal") : "inquiry";
   const paymentAmountOption = formData.paymentAmountOption || "DEPOSIT_50";
+  const promoNote = activePromo ? ` [Promo ${activePromo.code}: ${activePromo.label}, -KSh ${activePromo.discountAmount.toLocaleString()}]` : "";
 
   const messageText = buildInquiryMessage({
     guestName: formData.name,
@@ -812,7 +822,7 @@ function processValidBookingSubmission(formData) {
     stayDurationText: pricingSummary.durationText,
     adultsCount: formData.adults,
     childrenCount: formData.children,
-    estimatedTotal: totals.formattedGrandTotal,
+    estimatedTotal: `${totals.formattedGrandTotal}${promoNote}`,
     selectedAddons: formData.selectedAddons || [],
     specialRequests: formData.specialRequests || "",
     preferredContactMethod,
@@ -826,7 +836,8 @@ function processValidBookingSubmission(formData) {
       ...formData,
       unitsCount,
       paymentMethodPreference,
-      paymentAmountOption
+      paymentAmountOption,
+      promoCode: activePromo ? activePromo.code : ""
     },
     grandTotal: totals.grandTotal,
     formattedContactPhone
@@ -1396,16 +1407,23 @@ function handleDateOrAddonChange() {
     }
   }
 
+  const staySignature = `${propertyValue}|${checkInDate}|${checkOutDate}|${unitsCount}|${adultsCount}|${Boolean(breakfastCheckbox && breakfastCheckbox.checked)}`;
+  if (activeWebsitePromo && activeWebsitePromo.valid && activeWebsitePromo.signature !== staySignature && checkInDate && checkOutDate) {
+    schedulePromoRevalidation();
+  }
+
   const pricingSummary = resolveStayPricing(propertyValue, checkInDate, checkOutDate);
   const totals = calculateReservationTotals({
     pricingSummary,
     adultsCount,
     hasBreakfast: Boolean(breakfastCheckbox && breakfastCheckbox.checked),
     propertyIdentifier: propertyValue,
-    unitsCount
+    unitsCount,
+    promoDiscount: activeWebsitePromo && activeWebsitePromo.valid ? activeWebsitePromo.discountAmount : 0
   });
 
   syncBreakfastSummaryRow(totals);
+  syncPromoSummaryRow(totals, activeWebsitePromo);
   renderPriceSummary({
     ...pricingSummary,
     totalCost: totals.grandTotal,
@@ -1413,6 +1431,143 @@ function handleDateOrAddonChange() {
   });
   syncPesapalSummaryPanel(totals);
   triggerLiveAvailabilityCheck();
+}
+
+let activeWebsitePromo = null;
+let promoRevalidateTimer = null;
+
+function resolvePromoValidateEndpoint() {
+  const base = CrmSyncService.resolveEndpoint();
+  return base.replace(/\/api\/public\/inquiries\/?$/, "/api/public/promotions/validate");
+}
+
+function renderPromoFeedback(state, message = "") {
+  const feedbackEl = document.getElementById("promo-status-feedback");
+  if (!feedbackEl) return;
+  if (!state) {
+    feedbackEl.classList.add("hidden");
+    feedbackEl.innerHTML = "";
+    return;
+  }
+  feedbackEl.classList.remove("hidden");
+  if (state === "applied" && activeWebsitePromo) {
+    feedbackEl.className = "mt-2 flex items-center justify-between gap-2 rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-3 py-2 text-xs text-emerald-700";
+    feedbackEl.innerHTML = `<span class="font-semibold">✓ <strong>${activeWebsitePromo.code}</strong> applied (${activeWebsitePromo.label}) · You save <strong>KSh ${activeWebsitePromo.discountAmount.toLocaleString()}</strong></span><button type="button" onclick="handleRemovePromoCode()" class="underline font-bold hover:opacity-80 shrink-0 cursor-pointer">Remove</button>`;
+  } else if (state === "error") {
+    feedbackEl.className = "mt-2 rounded-xl border border-rose-500/35 bg-rose-500/10 px-3 py-2 text-xs text-rose-700 font-medium";
+    feedbackEl.textContent = message || "Invalid discount code.";
+  }
+}
+
+function syncPromoSummaryRow(totals, promo) {
+  const row = document.getElementById("summary-promo-row");
+  const labelEl = document.getElementById("summary-promo-label");
+  const costEl = document.getElementById("summary-promo-cost");
+  if (!row) return;
+  if (promo && promo.valid && totals.promoDiscount > 0) {
+    row.classList.remove("hidden");
+    if (labelEl) labelEl.textContent = `🎟️ Promo (${promo.code} · ${promo.label}):`;
+    if (costEl) costEl.textContent = `-KSh ${totals.promoDiscount.toLocaleString()}`;
+  } else {
+    row.classList.add("hidden");
+  }
+}
+
+function schedulePromoRevalidation() {
+  if (promoRevalidateTimer) clearTimeout(promoRevalidateTimer);
+  promoRevalidateTimer = setTimeout(() => {
+    if (activeWebsitePromo && activeWebsitePromo.code) {
+      handleApplyPromoCode(true);
+    }
+  }, 260);
+}
+
+async function handleApplyPromoCode(silent = false) {
+  const inputEl = document.getElementById("promo-code-input");
+  const btnEl = document.getElementById("promo-apply-btn");
+  const rawCode = inputEl ? inputEl.value.trim().toUpperCase() : (activeWebsitePromo?.code || "");
+  if (!rawCode) {
+    if (!silent) renderPromoFeedback("error", "Please enter a discount code first.");
+    return;
+  }
+
+  const propertyElement = document.getElementById("booking-property");
+  const checkInElement = document.getElementById("booking-checkin");
+  const checkOutElement = document.getElementById("booking-checkout");
+  const adultsElement = document.getElementById("booking-adults");
+  const childrenElement = document.getElementById("booking-children");
+  const breakfastCheckbox = document.getElementById("booking-breakfast-toggle");
+
+  const propertyValue = propertyElement ? propertyElement.value : "";
+  const checkInDate = checkInElement ? checkInElement.value : "";
+  const checkOutDate = checkOutElement ? checkOutElement.value : "";
+  if (!checkInDate || !checkOutDate) {
+    if (!silent) renderPromoFeedback("error", "Please select your Check-In and Check-Out dates first.");
+    return;
+  }
+
+  const offering = typeof getOfferingById === "function" ? getOfferingById(propertyValue) : null;
+  const unitsCount = getBookingUnitsCount();
+  const adults = adultsElement ? parseInt(adultsElement.value, 10) || 2 : 2;
+  const children = childrenElement ? parseInt(childrenElement.value, 10) || 0 : 0;
+  const hasBreakfast = Boolean(breakfastCheckbox && breakfastCheckbox.checked);
+  const signature = `${propertyValue}|${checkInDate}|${checkOutDate}|${unitsCount}|${adults}|${hasBreakfast}`;
+
+  if (btnEl && !silent) {
+    btnEl.disabled = true;
+    btnEl.textContent = "Checking…";
+  }
+
+  try {
+    const res = await fetch(resolvePromoValidateEndpoint(), {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        code: rawCode,
+        propertyId: CrmSyncService.resolvePropertyId(propertyValue),
+        offeringId: offering ? offering.id : "",
+        unitPreference: propertyValue,
+        checkInDate,
+        checkOutDate,
+        unitsCount,
+        adults,
+        children,
+        mealPlan: hasBreakfast ? "Bed & Breakfast" : "Bed Only"
+      })
+    });
+    const data = await res.json();
+    if (!res.ok || !data.valid) {
+      activeWebsitePromo = null;
+      renderPromoFeedback("error", data.error || "Discount code could not be applied.");
+    } else {
+      activeWebsitePromo = { ...data, signature };
+      if (inputEl) inputEl.value = data.code;
+      renderPromoFeedback("applied");
+    }
+  } catch (_) {
+    if (!silent) {
+      renderPromoFeedback("error", "Unable to verify discount code right now. Please try again.");
+    }
+  } finally {
+    if (btnEl && !silent) {
+      btnEl.disabled = false;
+      btnEl.textContent = "Apply";
+    }
+    updateBookingPricing();
+  }
+}
+
+function handleRemovePromoCode() {
+  activeWebsitePromo = null;
+  const inputEl = document.getElementById("promo-code-input");
+  if (inputEl) inputEl.value = "";
+  renderPromoFeedback(null);
+  updateBookingPricing();
+}
+
+if (typeof window !== "undefined") {
+  window.handleApplyPromoCode = handleApplyPromoCode;
+  window.handleRemovePromoCode = handleRemovePromoCode;
 }
 
 function syncBreakfastSummaryRow(totals) {
