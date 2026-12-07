@@ -1510,25 +1510,25 @@ const daradFaqHtml = fs.readFileSync(path.join(__dirname, "..", "beakim-darad.ht
 const daradFaqMatches = daradFaqHtml.match(/<details[^>]*name="faq-darad"[^>]*>/g) || [];
 assert.strictEqual(daradFaqMatches.length, 4, "beakim-darad.html must have 4 exclusive faq-darad items");
 assert.ok(/\bopen\b/.test(daradFaqMatches[0]), "First faq-darad item must be open by default");
-assert.ok(daradFaqHtml.includes("beakimhospitalitygroup@gmail.com") && daradFaqHtml.includes("+254 750 864 119"), "beakim-darad.html FAQ must include official contact details");
+assert.ok(daradFaqHtml.includes("info@beakimhospitalitygroup.co.ke") && daradFaqHtml.includes("+254 750 864 119"), "beakim-darad.html FAQ must include official contact details");
 
 const aptsFaqHtml = fs.readFileSync(path.join(__dirname, "..", "beakim-apartments.html"), "utf8");
 const aptsFaqMatches = aptsFaqHtml.match(/<details[^>]*name="faq-apartments"[^>]*>/g) || [];
 assert.strictEqual(aptsFaqMatches.length, 4, "beakim-apartments.html must have 4 exclusive faq-apartments items");
 assert.ok(/\bopen\b/.test(aptsFaqMatches[0]), "First faq-apartments item must be open by default");
-assert.ok(aptsFaqHtml.includes("beakimhospitalitygroup@gmail.com") && aptsFaqHtml.includes("+254 750 864 119"), "beakim-apartments.html FAQ must include official contact details");
+assert.ok(aptsFaqHtml.includes("info@beakimhospitalitygroup.co.ke") && aptsFaqHtml.includes("+254 750 864 119"), "beakim-apartments.html FAQ must include official contact details");
 
 const towerFaqHtml = fs.readFileSync(path.join(__dirname, "..", "tower-cottages.html"), "utf8");
 const towerFaqMatches = towerFaqHtml.match(/<details[^>]*name="faq-tower"[^>]*>/g) || [];
 assert.strictEqual(towerFaqMatches.length, 3, "tower-cottages.html must have 3 exclusive faq-tower items");
 assert.ok(/\bopen\b/.test(towerFaqMatches[0]), "First faq-tower item must be open by default");
-assert.ok(towerFaqHtml.includes("beakimhospitalitygroup@gmail.com") && towerFaqHtml.includes("+254 750 864 119"), "tower-cottages.html FAQ must include official contact details");
+assert.ok(towerFaqHtml.includes("info@beakimhospitalitygroup.co.ke") && towerFaqHtml.includes("+254 750 864 119"), "tower-cottages.html FAQ must include official contact details");
 
 const darlingFaqHtml = fs.readFileSync(path.join(__dirname, "..", "diani-darling.html"), "utf8");
 const darlingFaqMatches = darlingFaqHtml.match(/<details[^>]*name="faq-darling"[^>]*>/g) || [];
 assert.strictEqual(darlingFaqMatches.length, 3, "diani-darling.html must have 3 exclusive faq-darling items");
 assert.ok(/\bopen\b/.test(darlingFaqMatches[0]), "First faq-darling item must be open by default");
-assert.ok(darlingFaqHtml.includes("beakimhospitalitygroup@gmail.com") && darlingFaqHtml.includes("+254 119 237 439"), "diani-darling.html FAQ must include official contact details");
+assert.ok(darlingFaqHtml.includes("info@beakimhospitalitygroup.co.ke") && darlingFaqHtml.includes("+254 119 237 439"), "diani-darling.html FAQ must include official contact details");
 
 // 3. Verify interactive exclusive toggle closes previously open drawer when another is clicked
 {
@@ -1691,8 +1691,8 @@ console.log("42. Testing Independent Lead Email Fallback, CRM Retry & Gmail Reco
   });
 
   assert.ok(emailContent.subject.includes("New Lead WB-OFFLINE-261201-4242"), "Subject must include lead reference");
-  assert.strictEqual(isLeadCandidate(emailContent.subject, emailContent.text, "beakimhospitalitygroup@gmail.com"), true, "CRM Gmail recovery must recognize website fallback email as a valid lead");
-  const recovered = extractInquiryFromEmailText(emailContent.subject, emailContent.text, "beakimhospitalitygroup@gmail.com");
+  assert.strictEqual(isLeadCandidate(emailContent.subject, emailContent.text, "info@beakimhospitalitygroup.co.ke"), true, "CRM Gmail recovery must recognize website fallback email as a valid lead");
+  const recovered = extractInquiryFromEmailText(emailContent.subject, emailContent.text, "info@beakimhospitalitygroup.co.ke");
   assert.strictEqual(recovered.guestName, "Malack Bwana Test");
   assert.strictEqual(recovered.guestPhone, "+254712345678");
   assert.strictEqual(recovered.checkInDate, "2026-12-08");
