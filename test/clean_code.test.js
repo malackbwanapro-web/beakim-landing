@@ -1505,16 +1505,30 @@ for (const groupName of ["faq-domestic", "faq-international", "faq-groups", "faq
   }
 }
 
-// 2. Verify Beakim Darad and Beakim Apartments FAQ sections have first item open & exclusive group name
+// 2. Verify all 4 property FAQ sections have first item open, exclusive group name, and official contact info
 const daradFaqHtml = fs.readFileSync(path.join(__dirname, "..", "beakim-darad.html"), "utf8");
 const daradFaqMatches = daradFaqHtml.match(/<details[^>]*name="faq-darad"[^>]*>/g) || [];
-assert.strictEqual(daradFaqMatches.length, 3, "beakim-darad.html must have 3 exclusive faq-darad items");
+assert.strictEqual(daradFaqMatches.length, 4, "beakim-darad.html must have 4 exclusive faq-darad items");
 assert.ok(/\bopen\b/.test(daradFaqMatches[0]), "First faq-darad item must be open by default");
+assert.ok(daradFaqHtml.includes("beakimhospitalitygroup@gmail.com") && daradFaqHtml.includes("+254 750 864 119"), "beakim-darad.html FAQ must include official contact details");
 
 const aptsFaqHtml = fs.readFileSync(path.join(__dirname, "..", "beakim-apartments.html"), "utf8");
 const aptsFaqMatches = aptsFaqHtml.match(/<details[^>]*name="faq-apartments"[^>]*>/g) || [];
-assert.strictEqual(aptsFaqMatches.length, 3, "beakim-apartments.html must have 3 exclusive faq-apartments items");
+assert.strictEqual(aptsFaqMatches.length, 4, "beakim-apartments.html must have 4 exclusive faq-apartments items");
 assert.ok(/\bopen\b/.test(aptsFaqMatches[0]), "First faq-apartments item must be open by default");
+assert.ok(aptsFaqHtml.includes("beakimhospitalitygroup@gmail.com") && aptsFaqHtml.includes("+254 750 864 119"), "beakim-apartments.html FAQ must include official contact details");
+
+const towerFaqHtml = fs.readFileSync(path.join(__dirname, "..", "tower-cottages.html"), "utf8");
+const towerFaqMatches = towerFaqHtml.match(/<details[^>]*name="faq-tower"[^>]*>/g) || [];
+assert.strictEqual(towerFaqMatches.length, 3, "tower-cottages.html must have 3 exclusive faq-tower items");
+assert.ok(/\bopen\b/.test(towerFaqMatches[0]), "First faq-tower item must be open by default");
+assert.ok(towerFaqHtml.includes("beakimhospitalitygroup@gmail.com") && towerFaqHtml.includes("+254 750 864 119"), "tower-cottages.html FAQ must include official contact details");
+
+const darlingFaqHtml = fs.readFileSync(path.join(__dirname, "..", "diani-darling.html"), "utf8");
+const darlingFaqMatches = darlingFaqHtml.match(/<details[^>]*name="faq-darling"[^>]*>/g) || [];
+assert.strictEqual(darlingFaqMatches.length, 3, "diani-darling.html must have 3 exclusive faq-darling items");
+assert.ok(/\bopen\b/.test(darlingFaqMatches[0]), "First faq-darling item must be open by default");
+assert.ok(darlingFaqHtml.includes("beakimhospitalitygroup@gmail.com") && darlingFaqHtml.includes("+254 119 237 439"), "diani-darling.html FAQ must include official contact details");
 
 // 3. Verify interactive exclusive toggle closes previously open drawer when another is clicked
 {
