@@ -56,7 +56,7 @@ assert.strictEqual(APP_CONFIG.CONTACT.DEFAULT_COUNTRY_CODE, "+254");
 assert.strictEqual(APP_CONFIG.CONTACT.CANONICAL_EMAIL, "info@beakimhospitalitygroup.co.ke");
 assert.strictEqual(APP_CONFIG.RATES.BREAKFAST_PER_PERSON_PER_DAY, 1000);
 assert.strictEqual(APP_CONFIG.SOCIAL.INSTAGRAM, "https://www.instagram.com/beakimhospitalitygroup/");
-assert.strictEqual(APP_CONFIG.SOCIAL.FACEBOOK, "https://web.facebook.com/beakimhospitalitygroup");
+assert.strictEqual(APP_CONFIG.SOCIAL.FACEBOOK, "https://www.facebook.com/beakimhospitalitygroup");
 assert.strictEqual(APP_CONFIG.SOCIAL.X, "https://x.com/BeakimGroup");
 assert.strictEqual(APP_CONFIG.SOCIAL.TIKTOK, "https://www.tiktok.com/@beakimhospitalitygroup");
 assert.strictEqual(APP_CONFIG.SOCIAL.YOUTUBE, "https://www.youtube.com/@BeakimHospitalityGroup");

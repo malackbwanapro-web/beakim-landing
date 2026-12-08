@@ -23,7 +23,7 @@ const APP_CONFIG = Object.freeze({
   }),
   SOCIAL: Object.freeze({
     INSTAGRAM: "https://www.instagram.com/beakimhospitalitygroup/",
-    FACEBOOK: "https://web.facebook.com/beakimhospitalitygroup",
+    FACEBOOK: "https://www.facebook.com/beakimhospitalitygroup",
     X: "https://x.com/BeakimGroup",
     TIKTOK: "https://www.tiktok.com/@beakimhospitalitygroup",
     YOUTUBE: "https://www.youtube.com/@BeakimHospitalityGroup"
