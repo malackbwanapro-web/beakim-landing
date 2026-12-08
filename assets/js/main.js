@@ -4257,6 +4257,79 @@ function initializeFaqExclusiveAccordion() {
   });
 }
 
+function initializeSmartHeader() {
+  if (typeof window === "undefined" || typeof document === "undefined") return;
+  const header = document.querySelector(".site-header");
+  if (!header) return;
+
+  const HIDE_START_Y = 96;
+  const DELTA_DOWN = 10;
+  const DELTA_UP = 6;
+  let lastScrollY = Math.max(0, window.scrollY || 0);
+  let ticking = false;
+
+  const updateHeaderVisibility = () => {
+    ticking = false;
+    const currentY = Math.max(0, window.scrollY || 0);
+    const mobileMenu = document.getElementById("mobile-menu");
+    const isMenuOpen = mobileMenu && !mobileMenu.classList.contains("hidden");
+
+    if (currentY <= HIDE_START_Y || isMenuOpen) {
+      header.classList.remove("is-header-hidden");
+      lastScrollY = currentY;
+      return;
+    }
+
+    if (currentY - lastScrollY > DELTA_DOWN) {
+      header.classList.add("is-header-hidden");
+      lastScrollY = currentY;
+    } else if (lastScrollY - currentY > DELTA_UP) {
+      header.classList.remove("is-header-hidden");
+      lastScrollY = currentY;
+    }
+  };
+
+  window.addEventListener("scroll", () => {
+    if (!ticking) {
+      ticking = true;
+      window.requestAnimationFrame(updateHeaderVisibility);
+    }
+  }, { passive: true });
+}
+
+function initializeFooterDockVisibility() {
+  if (typeof window === "undefined" || typeof document === "undefined") return;
+  const dock = document.querySelector(".site-contact-dock");
+  const footer = document.querySelector("footer");
+  if (!dock || !footer) return;
+
+  const setDockHidden = (hidden) => {
+    dock.classList.toggle("is-dock-hidden", hidden);
+    dock.setAttribute("aria-hidden", hidden ? "true" : "false");
+    if ("inert" in dock) {
+      dock.inert = hidden;
+    }
+  };
+
+  if (typeof IntersectionObserver !== "undefined") {
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        setDockHidden(entry.isIntersecting);
+      }
+    }, { threshold: 0.05 });
+    observer.observe(footer);
+    return;
+  }
+
+  const checkFooterFallback = () => {
+    const rect = footer.getBoundingClientRect();
+    setDockHidden(rect.top < window.innerHeight);
+  };
+  window.addEventListener("scroll", checkFooterFallback, { passive: true });
+  window.addEventListener("resize", checkFooterFallback, { passive: true });
+  checkFooterFallback();
+}
+
 if (typeof window !== "undefined") {
   window.addEventListener("DOMContentLoaded", () => {
     initializeMobileChromeClearance();
@@ -4279,6 +4352,8 @@ if (typeof window !== "undefined") {
     initializeConciergeHesitationEngine();
     initializeScrollRevealEngine();
     initializeFaqExclusiveAccordion();
+    initializeSmartHeader();
+    initializeFooterDockVisibility();
   });
 }
 
@@ -4339,6 +4414,8 @@ if (typeof module !== "undefined" && module.exports) {
     initializeConciergeHesitationEngine,
     initializeScrollRevealEngine,
     initializeFaqExclusiveAccordion,
+    initializeSmartHeader,
+    initializeFooterDockVisibility,
     renderInquiryNetworkFailure,
     renderInquiryCostBreakdown,
     BeakimDateRangePicker,

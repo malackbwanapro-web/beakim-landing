@@ -688,3 +688,35 @@ html { scroll-padding-top: calc(var(--site-header-height) + 16px); }
 .hero-text-shadow {
   text-shadow: 0 2px 16px rgba(0, 0, 0, 0.85), 0 1px 3px rgba(0, 0, 0, 0.95);
 }
+
+/* Smart Headroom Header & Footer-Aware Contact Dock */
+.site-header {
+  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1), background-color 300ms ease, border-color 300ms ease;
+  will-change: transform;
+}
+.site-header.is-header-hidden {
+  transform: translate3d(0, -100%, 0);
+}
+.site-header.is-header-hidden:focus-within {
+  transform: translate3d(0, 0, 0);
+}
+
+.site-contact-dock {
+  transition: opacity 280ms cubic-bezier(0.22, 1, 0.36, 1), transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform, opacity;
+}
+.site-contact-dock.is-dock-hidden {
+  opacity: 0;
+  pointer-events: none;
+  transform: translate3d(0, 1.5rem, 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-header,
+  .site-contact-dock {
+    transition: none;
+  }
+  .site-contact-dock.is-dock-hidden {
+    transform: none;
+  }
+}
