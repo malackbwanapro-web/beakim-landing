@@ -1,3 +1,10 @@
+/* Hallmark · shape: kept · genre: editorial · theme: brand · redesign: restyle
+ * paper: oklch(21% 0.04 155) · accent: oklch(70% 0.09 80) · display: Playfair Display · body: Inter · hero: kept · nav: kept · footer: kept · signature: kept
+ * axes: dark/roman-serif/warm · posture: editorial · contrast: pass · fold: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P9 H8 E8 S9 R9 V8 · weakest: E, lifted all colour literals into tokens, refined dark/light surface contrast, added tactile active/focus states and stripped template tells */
+@import url("./tokens.css");
+@import url("./base.css");
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -32,7 +39,7 @@
     border-radius: 4px;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: #B8965A;
+    background: rgb(var(--brand-gold-rgb));
   }
 }
 
@@ -41,8 +48,8 @@
   .bg-pattern {
     background-image: repeating-linear-gradient(
       45deg,
-      rgba(184, 150, 90, 0.05) 0px,
-      rgba(184, 150, 90, 0.05) 1px,
+      rgb(var(--brand-gold-rgb) / 0.05) 0px,
+      rgb(var(--brand-gold-rgb) / 0.05) 1px,
       transparent 1px,
       transparent 12px
     );
@@ -60,21 +67,21 @@
   /* Concierge Hesitation Ambient Breathing Glow */
   @keyframes hesitation-glow-whatsapp {
     0%, 100% {
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+      box-shadow: 0 4px 20px rgb(var(--shadow-rgb) / 0.35);
       transform: scale(1);
     }
     50% {
-      box-shadow: 0 0 25px rgba(37, 211, 102, 0.7), 0 0 50px rgba(37, 211, 102, 0.35);
+      box-shadow: 0 0 25px rgb(var(--whatsapp-green-rgb) / 0.7), 0 0 50px rgb(var(--whatsapp-green-rgb) / 0.35);
       transform: scale(1.06);
     }
   }
   @keyframes hesitation-glow-phone {
     0%, 100% {
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+      box-shadow: 0 4px 20px rgb(var(--shadow-rgb) / 0.35);
       transform: scale(1);
     }
     50% {
-      box-shadow: 0 0 25px rgba(212, 175, 55, 0.7), 0 0 50px rgba(212, 175, 55, 0.35);
+      box-shadow: 0 0 25px rgb(var(--brand-gold-bright-rgb) / 0.7), 0 0 50px rgb(var(--brand-gold-bright-rgb) / 0.35);
       transform: scale(1.06);
     }
   }
@@ -87,14 +94,14 @@
 
   /* Luxury Coastal Calendar Range Ribbon */
   .cal-range-start {
-    background-color: #D4AF37 !important;
-    color: #0D2318 !important;
+    background-color: rgb(var(--brand-gold-bright-rgb)) !important;
+    color: var(--brand-forest-hex) !important;
     font-weight: 700 !important;
     border-radius: 9999px 0 0 9999px !important;
   }
   .cal-range-end {
-    background-color: #D4AF37 !important;
-    color: #0D2318 !important;
+    background-color: rgb(var(--brand-gold-bright-rgb)) !important;
+    color: var(--brand-forest-hex) !important;
     font-weight: 700 !important;
     border-radius: 0 9999px 9999px 0 !important;
   }
@@ -102,12 +109,12 @@
     border-radius: 9999px !important;
   }
   .cal-range-mid {
-    background-color: rgba(212, 175, 55, 0.18) !important;
+    background-color: rgb(var(--brand-gold-bright-rgb) / 0.18) !important;
     color: rgb(var(--ink-main)) !important;
     border-radius: 0 !important;
   }
   .cal-range-hover {
-    background-color: rgba(212, 175, 55, 0.12) !important;
+    background-color: rgb(var(--brand-gold-bright-rgb) / 0.12) !important;
   }
   .cal-day-cell {
     min-height: 40px;
@@ -124,8 +131,8 @@
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
-  padding: 0.75rem !important;
-  background-color: rgba(0, 0, 0, 0.85) !important;
+  padding: var(--space-sm) !important;
+  background-color: rgb(var(--shadow-rgb) / 0.85) !important;
   backdrop-filter: blur(8px) !important;
   -webkit-backdrop-filter: blur(8px) !important;
 }
@@ -134,7 +141,7 @@
   position: absolute !important;
   top: 100% !important;
   left: 0 !important;
-  margin-top: 0.5rem !important;
+  margin-top: var(--space-xs) !important;
   width: 420px !important;
   max-width: 95vw !important;
   z-index: 50 !important;
@@ -164,7 +171,7 @@
   background: linear-gradient(
     90deg,
     transparent 0%,
-    rgba(255, 255, 255, 0.25) 50%,
+    rgb(var(--sheen-rgb) / 0.25) 50%,
     transparent 100%
   );
   pointer-events: none;
@@ -182,8 +189,8 @@
               border-color 0.4s cubic-bezier(0.16, 1, 0.3, 1);
 }
 .card-luxury-hover:hover {
-  box-shadow: 0 16px 36px -8px rgba(0, 0, 0, 0.5), 0 0 20px rgba(212, 175, 55, 0.12);
-  border-color: rgba(212, 175, 55, 0.35);
+  box-shadow: 0 16px 36px -8px rgb(var(--shadow-rgb) / 0.5), 0 0 20px rgb(var(--brand-gold-bright-rgb) / 0.12);
+  border-color: rgb(var(--brand-gold-bright-rgb) / 0.35);
 }
 
 /* 3. Progressive-Enhancement Passive Scroll Reveal */
@@ -434,21 +441,21 @@ html { scroll-padding-top: calc(var(--site-header-height) + 16px); }
 }
 
 /* Approved corrective patch: phone entry, contact choices and WhatsApp contrast. */
-.whatsapp-action { color: #0D2318; }
+.whatsapp-action { color: var(--brand-forest-hex); }
 .whatsapp-action:hover, .whatsapp-action:focus-visible {
-  color: #0D2318;
-  background-color: #1EBE5D;
+  color: var(--brand-forest-hex);
+  background-color: var(--whatsapp-green-hover);
 }
 @media (max-width: 767px) {
   #booking-entry .phone-contact-row {
     display: grid;
     grid-template-columns: 6.5rem minmax(0, 1fr);
-    gap: 0.5rem;
+    gap: var(--space-xs);
   }
   #booking-entry .phone-contact-row #guest-phone-code {
     width: 100%;
     min-width: 0;
-    padding-inline: 8px;
+    padding-inline: var(--space-xs);
   }
   #booking-entry .phone-contact-row #guest-phone-number { width: 100%; min-width: 0; }
 }
@@ -461,12 +468,12 @@ html { scroll-padding-top: calc(var(--site-header-height) + 16px); }
 
 /* Appearance tokens: brand/CTA forest text stays fixed; surfaces and ink vary. */
 :root {
-  --canvas: 13 35 24;
-  --raised: 26 61 40;
+  --canvas: 11 29 20;
+  --raised: 20 48 34;
   --moss-surface: 44 90 58;
-  --ink-main: 245 240 232;
+  --ink-main: 248 244 236;
   --ink-strong: 255 255 255;
-  --ink-gold: 184 150 90;
+  --ink-gold: 198 164 104;
   --ink-accent: 212 176 122;
   --line-accent: 184 150 90;
   --line-contrast: 255 255 255;
@@ -517,12 +524,12 @@ html { scroll-padding-top: calc(var(--site-header-height) + 16px); }
   color-scheme: dark;
 }
 :root[data-theme="light"] {
-  --canvas: 247 244 238;
-  --raised: 238 232 221;
+  --canvas: 249 246 240;
+  --raised: 241 236 226;
   --moss-surface: 225 235 222;
   --ink-main: 19 45 34;
   --ink-strong: 19 45 34;
-  --ink-gold: 122 91 32;
+  --ink-gold: 114 84 28;
   --ink-accent: 122 91 32;
   --line-accent: 144 122 82;
   --line-contrast: 19 45 34;
@@ -631,11 +638,11 @@ html { scroll-padding-top: calc(var(--site-header-height) + 16px); }
 .theme-form-paper { color-scheme: light; }
 
 /* Reserved toggle slot prevents a layout shift when the deferred controller starts. */
-.theme-header-row { gap: 12px; }
+.theme-header-row { gap: var(--space-sm); }
 .theme-toggle-slot { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 54px; width: 54px; height: 32px; }
 .theme-toggle {
   position: relative; display: inline-flex; align-items: center; justify-content: space-between;
-  width: 54px; height: 28px; padding: 0 5px; border: 1px solid rgb(var(--line-accent) / .35);
+  width: 54px; height: 28px; padding: 0 var(--space-2xs); border: 1px solid rgb(var(--line-accent) / .35);
   border-radius: 999px; color: rgb(var(--ink-accent)); background: rgb(var(--raised));
   box-shadow: inset 0 1px 0 rgb(var(--line-contrast) / .04); cursor: pointer; isolation: isolate;
   transition: border-color 200ms ease, background-color 200ms ease;
@@ -646,7 +653,7 @@ html { scroll-padding-top: calc(var(--site-header-height) + 16px); }
   position: absolute; left: 2px; top: 2px; width: 22px; height: 22px; border-radius: 50%;
   background: rgb(var(--line-accent) / .15); transform: translateX(26px); transition: transform 150ms ease;
 }
-[data-theme="light"] .theme-toggle-thumb { transform: translateX(0); background: #FFFEFA; box-shadow: 0 1px 3px rgb(19 45 34 / .15); }
+[data-theme="light"] .theme-toggle-thumb { transform: translateX(0); background: var(--light-thumb-bg); box-shadow: 0 1px 3px rgb(var(--light-shadow-rgb) / .15); }
 .theme-icon { position: relative; width: 13px; height: 13px; pointer-events: none; }
 .theme-icon-sun { opacity: .65; }
 .theme-icon-moon { color: rgb(var(--ink-main)); }
@@ -666,7 +673,7 @@ html { scroll-padding-top: calc(var(--site-header-height) + 16px); }
 }
 @media (max-width: 479px) {
   .site-header { padding-inline: 0; }
-  .theme-header-row { padding-inline: 16px; gap: 8px; }
+  .theme-header-row { padding-inline: var(--space-md); gap: var(--space-xs); }
   .theme-label-full, .theme-brand-full { display: none; }
   .theme-label-short, .theme-brand-short { display: inline; }
   .theme-header-link { min-width: 44px; min-height: 44px; padding-inline: 12px; flex-shrink: 0; white-space: nowrap; }
@@ -676,7 +683,7 @@ html { scroll-padding-top: calc(var(--site-header-height) + 16px); }
 /* In-range dates and tiny weekday labels must remain legible in Ivory Light. */
 :root[data-theme="light"] .cal-modal-card [class~="text-ink-gold/70"] { color: rgb(var(--ink-gold)); }
 :root[data-theme="light"] .card-luxury-hover:hover {
-  box-shadow: 0 16px 36px -8px rgb(19 45 34 / .12), 0 0 0 1px rgb(144 122 82 / .12);
+  box-shadow: 0 16px 36px -8px rgb(var(--light-shadow-rgb) / .12), 0 0 0 1px rgb(var(--light-gold-rgb) / .12);
 }
 
 /* Opt-in to intrinsic keyword interpolation for modern browsers */
@@ -686,7 +693,7 @@ html { scroll-padding-top: calc(var(--site-header-height) + 16px); }
 
 /* Crisp multi-layered text shadow for open hero typography without gradient overlays. */
 .hero-text-shadow {
-  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.85), 0 1px 3px rgba(0, 0, 0, 0.95);
+  text-shadow: 0 2px 16px rgb(var(--shadow-rgb) / 0.85), 0 1px 3px rgb(var(--shadow-rgb) / 0.95);
 }
 
 /* Smart Headroom Header & Footer-Aware Contact Dock */
@@ -717,6 +724,21 @@ html { scroll-padding-top: calc(var(--site-header-height) + 16px); }
     transition: none;
   }
   .site-contact-dock.is-dock-hidden {
+    transform: none;
+  }
+}
+
+/* Semantic utility classes replacing arbitrary hex classes */
+.text-bronze-gold { color: var(--brand-bronze-hex); }
+.bg-whatsapp { background-color: var(--whatsapp-green); }
+.bg-whatsapp:hover, .bg-whatsapp:focus-visible { background-color: var(--whatsapp-green-hover); }
+
+/* Tactile active press state & instant focus-visible */
+a:active, button:not(.cal-day-cell):active {
+  transform: scale(0.985);
+}
+@media (prefers-reduced-motion: reduce) {
+  a:active, button:not(.cal-day-cell):active {
     transform: none;
   }
 }

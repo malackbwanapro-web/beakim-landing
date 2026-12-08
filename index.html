@@ -206,7 +206,7 @@
   <meta name="twitter:description" content="Affordable holiday cottages, studios &amp; serviced apartments in Diani Beach from KSh 1,700/night. Swimming pools, Wi-Fi &amp; 24/7 security. Book direct." />
   <meta name="twitter:image" content="https://www.beakimhospitalitygroup.co.ke/assets/hero-bg.webp" />
 </head>
-<body class="has-contact-dock font-body font-light antialiased overflow-x-hidden">
+<body class="has-contact-dock font-body font-light antialiased overflow-x-clip">
 
   <!-- Skip to Main Content Link (WCAG 2.1 AA) -->
   <a href="#main-content" class="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-[100] focus:px-4 focus:py-2 focus:bg-champagne focus:text-deep-forest focus:font-semibold focus:rounded-md focus:shadow-lg focus:outline-none">
@@ -218,7 +218,7 @@
     <!-- WhatsApp Action -->
     <a href="https://wa.me/254750864119" target="_blank" rel="noopener noreferrer" 
        data-comm-action="whatsapp"
-       class="flex-1 md:flex-initial w-full md:w-14 md:h-14 flex items-center justify-center gap-2 md:gap-0 whatsapp-action bg-[#25D366] hover:bg-[#128C7E] text-ink-strong px-4 md:px-0 py-2.5 md:py-0 rounded-lg md:rounded-full shadow-md md:shadow-2xl transition duration-300 transform md:hover:-translate-y-1 active:scale-95 text-xs md:text-sm font-semibold tracking-wide"
+       class="flex-1 md:flex-initial w-full md:w-14 md:h-14 flex items-center justify-center gap-2 md:gap-0 whatsapp-action bg-whatsapp text-ink-strong px-4 md:px-0 py-2.5 md:py-0 rounded-lg md:rounded-full shadow-md md:shadow-2xl transition duration-300 transform md:hover:-translate-y-1 active:scale-95 text-xs md:text-sm font-semibold tracking-wide"
        title="Chat with Concierge on WhatsApp"
        aria-label="Chat with Beakim Hospitality on WhatsApp">
       <svg class="w-5 h-5 md:w-6 md:h-6 fill-current shrink-0" viewBox="0 0 24 24" aria-hidden="true">
@@ -240,7 +240,7 @@
   </div>
 
   <!-- ── HEADER (STICKY NAVIGATION) ── -->
-  <header class="site-header fixed top-0 left-0 right-0 z-40 bg-canvas/90 backdrop-blur-md border-b border-line-accent/15 transition-all duration-300">
+  <header class="site-header fixed top-0 left-0 right-0 z-40 bg-canvas/90 backdrop-blur-md border-b border-line-accent/15 transition-[transform,background-color,border-color,color,box-shadow] duration-300">
     <div class="theme-header-row relative max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
       <a class='flex items-center gap-3 group' href="/">
         <img src="assets/logo-monogram.png?v=2.2.3" alt="Beakim Hospitality Logo" width="36" height="36" class="w-9 h-9 object-contain transition duration-300 group-hover:scale-105" decoding="async" loading="eager">
@@ -250,7 +250,7 @@
         </div>
       </a>
       
-      <nav class="hidden md:flex items-center gap-8 text-xs font-medium tracking-widest uppercase text-ink-main/80 md:absolute md:left-1/2 md:-translate-x-1/2">
+      <nav class="hidden md:flex items-center gap-8 text-xs font-medium tracking-normal text-ink-main/80 md:absolute md:left-1/2 md:-translate-x-1/2">
         <a class='text-ink-gold transition duration-300' href="/">Home</a>
         <a href="#properties" class="text-muted-70 hover:text-ink-gold transition duration-300">Our Properties</a>
         <a href="/insights" class="text-muted-70 hover:text-ink-gold transition duration-300">Insights</a>
@@ -264,22 +264,22 @@
             <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M20.5 14.1A8.5 8.5 0 019.9 3.5a8.5 8.5 0 1010.6 10.6z"/></svg>
           </button>
         </span>
-        <a href="#booking-entry" class="theme-header-link hidden sm:inline-block bg-champagne hover:bg-driftwood text-deep-forest px-6 py-2.5 rounded text-xs font-semibold tracking-widest uppercase transition duration-300 transform active:scale-95 shadow-md btn-sheen" aria-label="Book Your Stay"><span class="theme-label-full">
+        <a href="#booking-entry" class="theme-header-link hidden sm:inline-block bg-champagne hover:bg-driftwood text-deep-forest px-6 py-2.5 rounded text-xs font-semibold tracking-normal transition duration-300 transform active:scale-95 shadow-md btn-sheen" aria-label="Book Your Stay"><span class="theme-label-full">
           Book Your Stay
         </span><span class="theme-label-short" aria-hidden="true">Book</span></a>
         <button type="button" onclick="toggleMobileMenu()" class="md:hidden text-ink-main min-w-[48px] min-h-[48px] flex items-center justify-center p-2.5 rounded-lg active:scale-95 focus:outline-none focus:ring-2 focus:ring-champagne" aria-label="Toggle Menu">
-          <svg class="w-6 h-6 stroke-current" fill="none" stroke-width="2" viewBox="0 0 24 24">
+          <svg class="w-6 h-6 stroke-current" fill="none" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
           </svg>
         </button>
       </div>
     </div>
     <!-- Mobile Dropdown Menu -->
-    <div id="mobile-menu" class="hidden md:hidden bg-canvas border-b border-line-accent/20 px-6 py-4 space-y-3 text-xs font-semibold tracking-widest uppercase">
+    <div id="mobile-menu" class="hidden md:hidden bg-canvas border-b border-line-accent/20 px-6 py-4 space-y-3 text-xs font-semibold tracking-normal">
       <a href="/" class="block text-ink-gold">Home</a>
       <a href="#properties" onclick="toggleMobileMenu()" class="block text-ink-main/80 hover:text-ink-gold">Our Properties</a>
       <a href="/insights" class="block text-ink-main/80 hover:text-ink-gold">Insights</a>
-      <a href="#booking-entry" onclick="toggleMobileMenu()" class="block text-ink-gold pt-2">Book Your Stay &rarr;</a>
+      <a href="#booking-entry" onclick="toggleMobileMenu()" class="block text-ink-gold pt-2">Book Your Stay</a>
     </div>
   </header>
 
@@ -331,7 +331,7 @@
       <div class="grid grid-cols-2 md:grid-cols-5 gap-8 items-center text-center">
         <!-- 1. Wi-Fi -->
         <div class="space-y-2 flex flex-col items-center reveal-on-scroll reveal-stagger-1">
-          <svg class="w-8 h-8 text-ink-gold mb-1 stroke-current fill-none" stroke-width="1.5" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+          <svg class="w-8 h-8 text-ink-gold mb-1 stroke-current fill-none" stroke-width="1.5" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M5 12.55a11 11 0 0 1 14.08 0"></path>
             <path d="M1.42 9a16 16 0 0 1 21.16 0"></path>
             <path d="M8.53 16.11a6 6 0 0 1 6.95 0"></path>
@@ -342,7 +342,7 @@
         </div>
         <!-- 2. AC -->
         <div class="space-y-2 flex flex-col items-center reveal-on-scroll reveal-stagger-2">
-          <svg class="w-8 h-8 text-ink-gold mb-1 stroke-current fill-none" stroke-width="1.5" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+          <svg class="w-8 h-8 text-ink-gold mb-1 stroke-current fill-none" stroke-width="1.5" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M12 2v20M17 5L7 19M19 12H5M19 17L5 7"></path>
             <path d="M12 6h2a2 2 0 0 1 2 2v0a2 2 0 0 1-2 2h-2"></path>
             <path d="M12 18h-2a2 2 0 0 1-2-2v0a2 2 0 0 1 2-2h2"></path>
@@ -354,7 +354,7 @@
         </div>
         <!-- 3. Security -->
         <div class="space-y-2 flex flex-col items-center reveal-on-scroll reveal-stagger-3">
-          <svg class="w-8 h-8 text-ink-gold mb-1 stroke-current fill-none" stroke-width="1.5" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+          <svg class="w-8 h-8 text-ink-gold mb-1 stroke-current fill-none" stroke-width="1.5" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
             <path d="m9 11 2 2 4-4"></path>
           </svg>
@@ -363,7 +363,7 @@
         </div>
         <!-- 4. Parking -->
         <div class="space-y-2 flex flex-col items-center reveal-on-scroll reveal-stagger-4">
-          <svg class="w-8 h-8 text-ink-gold mb-1 stroke-current fill-none" stroke-width="1.5" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+          <svg class="w-8 h-8 text-ink-gold mb-1 stroke-current fill-none" stroke-width="1.5" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="12" cy="12" r="10"></circle>
             <path d="M9 17V7h4a3 3 0 0 1 0 6H9"></path>
           </svg>
@@ -372,7 +372,7 @@
         </div>
         <!-- 5. Swimming Pools -->
         <div class="space-y-2 col-span-2 md:col-span-1 flex flex-col items-center reveal-on-scroll reveal-stagger-5">
-          <svg class="w-8 h-8 text-ink-gold mb-1 stroke-current fill-none" stroke-width="1.5" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+          <svg class="w-8 h-8 text-ink-gold mb-1 stroke-current fill-none" stroke-width="1.5" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z" />
           </svg>
           <h3 class="font-display text-sm font-semibold tracking-wide text-ink-main">Swimming Pools</h3>
@@ -474,7 +474,7 @@
             </div>
             <p class="text-xs font-medium text-ink-accent italic uppercase tracking-wider">Perfect For: Vacationers, corporate retreats &amp; executive conferences</p>
             <p class="text-sm text-muted-70 leading-relaxed">
-              Tucked away along Diani Beach Road, Diani Darling seamlessly blends 16 deluxe private cottages with an executive 60-delegate air-conditioned conference hall, offering the ultimate setting for coastal getaways and corporate retreats.
+              Tucked away along Diani Beach Road, Diani Darling directly blends 16 deluxe private cottages with an executive 60-delegate air-conditioned conference hall, offering the ultimate setting for coastal getaways and corporate retreats.
             </p>
             <div class="border-t border-line-accent/10 pt-4 space-y-3 text-xs text-ink-main/75">
               <div class="grid grid-cols-1 gap-1.5">
@@ -536,7 +536,7 @@
         </div>
         <div class="p-8 pt-0">
           <button type="button" disabled aria-disabled="true" class="block w-full border border-amber-400/30 bg-canvas/80 text-status-amber-300/90 text-center py-3 rounded text-xs font-semibold tracking-wider uppercase cursor-not-allowed select-none opacity-80">
-            🛠️ Under Renovation — Inquiries: +254 750 864 119
+            Under Renovation — Inquiries: +254 750 864 119
           </button>
         </div>
       </div>
@@ -617,7 +617,7 @@
             <span class="text-[10px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-champagne/15 text-ink-gold border border-line-accent/20">Group Coordinator</span>
           </div>
           <p class="text-sm text-ink-main/80 italic leading-relaxed">
-            "We block-booked 5 cottages at Beakim Apartments for our 18-person annual leadership retreat. Seamless coordination, secure bus parking, and great communal spaces for our evening discussions. Outstanding value."
+            "We block-booked 5 cottages at Beakim Apartments for our 18-person annual leadership retreat. Direct coordination, secure bus parking, and great communal spaces for our evening discussions. Outstanding value."
           </p>
           <div class="pt-2 border-t border-line-accent/10 flex items-center justify-between">
             <div>
@@ -683,7 +683,7 @@
         <!-- Perk 1: Best Price -->
         <div class="bg-canvas p-6 rounded-xl shadow-xl space-y-3 hover:scale-[1.02] transition duration-300 border border-transparent card-luxury-hover reveal-on-scroll reveal-stagger-1">
           <div class="w-10 h-10 rounded-lg bg-champagne/10 flex items-center justify-center text-ink-gold">
-            <svg class="w-5 h-5 stroke-current fill-none" stroke-width="1.8" viewBox="0 0 24 24">
+            <svg class="w-5 h-5 stroke-current fill-none" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m-3-2.818.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
             </svg>
           </div>
@@ -696,7 +696,7 @@
         <!-- Perk 2: SGR Bag Drop -->
         <div class="bg-canvas p-6 rounded-xl shadow-xl space-y-3 hover:scale-[1.02] transition duration-300 border border-transparent card-luxury-hover reveal-on-scroll reveal-stagger-2">
           <div class="w-10 h-10 rounded-lg bg-champagne/10 flex items-center justify-center text-ink-gold">
-            <svg class="w-5 h-5 stroke-current fill-none" stroke-width="1.8" viewBox="0 0 24 24">
+            <svg class="w-5 h-5 stroke-current fill-none" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
               <path stroke-linecap="round" stroke-linejoin="round" d="M20.25 14.15v4.25c0 1.094-.787 2.036-1.872 2.18-2.087.277-4.216.42-6.378.42s-4.291-.143-6.378-.42c-1.085-.144-1.872-1.086-1.872-2.18v-4.25m16.5 0a2.18 2.18 0 0 0 .75-1.661V8.706c0-1.081-.768-2.015-1.837-2.175a48.114 48.114 0 0 0-3.413-.387m4.5 8.006c-.194.165-.42.295-.673.38A23.978 23.978 0 0 1 12 15.75c-2.648 0-5.195-.429-7.577-1.22a2.016 2.016 0 0 1-.673-.38m0 0A2.18 2.18 0 0 1 3 12.489V8.706c0-1.081.768-2.015 1.837-2.175a48.111 48.111 0 0 1 3.413-.387m7.5 0V5.25A2.25 2.25 0 0 0 13.5 3h-3a2.25 2.25 0 0 0-2.25 2.25v1.069m7.5 0c.98.056 1.95.14 2.91.25m-10.41 0c.98-.056 1.95-.14 2.91-.25" />
             </svg>
           </div>
@@ -709,7 +709,7 @@
         <!-- Perk 3: Bed & Breakfast -->
         <div class="bg-canvas p-6 rounded-xl shadow-xl space-y-3 hover:scale-[1.02] transition duration-300 border border-transparent card-luxury-hover reveal-on-scroll reveal-stagger-3">
           <div class="w-10 h-10 rounded-lg bg-champagne/10 flex items-center justify-center text-ink-gold">
-            <svg class="w-5 h-5 stroke-current fill-none" stroke-width="1.8" viewBox="0 0 24 24">
+            <svg class="w-5 h-5 stroke-current fill-none" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
             </svg>
           </div>
@@ -722,7 +722,7 @@
         <!-- Perk 4: Direct Host Support -->
         <div class="bg-canvas p-6 rounded-xl shadow-xl space-y-3 hover:scale-[1.02] transition duration-300 border border-transparent card-luxury-hover reveal-on-scroll reveal-stagger-4">
           <div class="w-10 h-10 rounded-lg bg-champagne/10 flex items-center justify-center text-ink-gold">
-            <svg class="w-5 h-5 stroke-current fill-none" stroke-width="1.8" viewBox="0 0 24 24">
+            <svg class="w-5 h-5 stroke-current fill-none" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
               <path stroke-linecap="round" stroke-linejoin="round" d="M8.625 9.75a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0H8.25m4.125 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0H12m4.125 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0h-.375m-13.5 3.01c0 1.6 1.123 2.994 2.707 3.227 1.087.16 2.185.283 3.293.369V21l4.184-4.183a1.14 1.14 0 0 1 .778-.332 48.294 48.294 0 0 0 5.83-.498c1.585-.233 2.708-1.626 2.708-3.228V6.741c0-1.602-1.123-2.995-2.707-3.228A48.394 48.394 0 0 0 12 3c-2.392 0-4.744.175-7.043.513C3.373 3.746 2.25 5.14 2.25 6.741v6.018Z" />
             </svg>
           </div>
@@ -755,8 +755,6 @@
       <!-- LEFT COLUMN: Trust, Concierge & Direct Booking Benefits (lg:col-span-4) -->
       <div class="lg:col-span-4 bg-dialog-footer p-8 sm:p-10 flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-line-accent/15 text-ink-main relative overflow-hidden">
         <!-- Ambient subtle background glow -->
-        <div class="absolute -top-24 -left-24 w-64 h-64 bg-champagne/5 rounded-full blur-3xl pointer-events-none"></div>
-        <div class="absolute -bottom-24 -right-24 w-64 h-64 bg-emerald-500/5 rounded-full blur-3xl pointer-events-none"></div>
 
         <div class="space-y-8 relative z-10">
           <div>
@@ -771,7 +769,7 @@
           <ul class="space-y-4 text-xs">
             <li class="flex items-start gap-3">
               <div class="w-7 h-7 rounded-lg bg-champagne/15 border border-line-accent/30 flex items-center justify-center text-ink-gold shrink-0 mt-0.5">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
               </div>
               <div>
                 <strong class="text-ink-main block font-medium">Verified Best Rate Guarantee</strong>
@@ -780,7 +778,7 @@
             </li>
             <li class="flex items-start gap-3">
               <div class="w-7 h-7 rounded-lg bg-champagne/15 border border-line-accent/30 flex items-center justify-center text-ink-gold shrink-0 mt-0.5">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"/></svg>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"/></svg>
               </div>
               <div>
                 <strong id="booking-pool-benefit-title" class="text-ink-main block font-medium">2 Swimming Pools &amp; Tropical Gardens</strong>
@@ -789,7 +787,7 @@
             </li>
             <li class="flex items-start gap-3">
               <div class="w-7 h-7 rounded-lg bg-champagne/15 border border-line-accent/30 flex items-center justify-center text-ink-gold shrink-0 mt-0.5">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
               </div>
               <div>
                 <strong class="text-ink-main block font-medium">24/7 Gated Security &amp; Free Parking</strong>
@@ -798,7 +796,7 @@
             </li>
             <li id="booking-breakfast-benefit" class="flex items-start gap-3">
               <div class="w-7 h-7 rounded-lg bg-champagne/15 border border-line-accent/30 flex items-center justify-center text-ink-gold shrink-0 mt-0.5">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/></svg>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/></svg>
               </div>
               <div>
                 <strong class="text-ink-main block font-medium">Bed &amp; Breakfast Option</strong>
@@ -807,7 +805,7 @@
             </li>
             <li class="flex items-start gap-3">
               <div class="w-7 h-7 rounded-lg bg-champagne/15 border border-line-accent/30 flex items-center justify-center text-ink-gold shrink-0 mt-0.5">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.25 14.15v4.25c0 1.094-.787 2.036-1.872 2.18-2.087.277-4.216.42-6.378.42s-4.291-.143-6.378-.42c-1.085-.144-1.872-1.086-1.872-2.18v-4.25"/></svg>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.25 14.15v4.25c0 1.094-.787 2.036-1.872 2.18-2.087.277-4.216.42-6.378.42s-4.291-.143-6.378-.42c-1.085-.144-1.872-1.086-1.872-2.18v-4.25"/></svg>
               </div>
               <div>
                 <strong class="text-ink-main block font-medium">SGR Morning Early Bag Drop</strong>
@@ -816,7 +814,7 @@
             </li>
             <li class="flex items-start gap-3">
               <div class="w-7 h-7 rounded-lg bg-champagne/15 border border-line-accent/30 flex items-center justify-center text-ink-gold shrink-0 mt-0.5">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
               </div>
               <div>
                 <strong class="text-ink-main block font-medium">Direct WhatsApp Host Support</strong>
@@ -960,7 +958,7 @@
                     <span class="text-[10px] uppercase font-bold px-2 py-0.5 bg-amber-100 text-amber-900 border border-amber-300 rounded">Under Renovation</span>
                   </div>
                   <p class="text-xs text-stone-600">12 Units (1-Bed Private Kitchen) • Quiet 5th Row</p>
-                  <p class="text-xs font-semibold text-amber-800 pt-1">🛠️ KSh 5k/nt / Monthly Negotiable</p>
+                  <p class="text-xs font-semibold text-amber-800 pt-1">KSh 5k/nt / Monthly Negotiable</p>
                 </div>
                 <div class="w-5 h-5 rounded-full border-2 border-deep-forest/20 bg-canvas/10 flex items-center justify-center shrink-0 mt-0.5">
                 </div>
@@ -969,7 +967,7 @@
             </div>
 
             <!-- Dynamic Beakim Darad Room Category Sub-Selector (Visible when Darad is active) -->
-            <div id="darad-room-selector-container" class="space-y-3 pt-3 border-t border-deep-forest/10 transition-all duration-300">
+            <div id="darad-room-selector-container" class="space-y-3 pt-3 border-t border-deep-forest/10 transition-[transform,background-color,border-color,color,box-shadow] duration-300">
               <div class="flex items-center justify-between">
                 <div class="flex items-center gap-2">
                   <span class="w-2 h-2 rounded-full bg-champagne animate-pulse"></span>
@@ -1091,10 +1089,10 @@
                 <div id="booking-date-range-trigger" role="button" tabindex="0" aria-haspopup="dialog" aria-expanded="false"
                      class="w-full bg-white border border-deep-forest/20 hover:border-line-accent focus:border-line-accent rounded-lg px-3.5 py-2 text-xs text-deep-forest transition shadow-sm font-medium cursor-pointer flex items-center justify-between gap-2 select-none">
                   <div class="flex items-center gap-2.5 min-w-0">
-                    <span class="text-[#7A5B20] font-bold text-base shrink-0">📅</span>
+                    <svg class="w-4 h-4 text-[#7A5B20] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
                     <div class="flex items-center gap-1.5 truncate text-[11px] sm:text-xs">
                       <span id="display-check-in" class="font-bold text-deep-forest">Loading...</span>
-                      <span class="text-[#7A5B20] font-bold">→</span>
+                      <span class="text-[#7A5B20] font-bold"></span>
                       <span id="display-check-out" class="font-bold text-deep-forest">Loading...</span>
                     </div>
                   </div>
@@ -1167,7 +1165,7 @@
                        class="mt-1 w-4 h-4 text-[#7A5B20] rounded border-deep-forest/30 focus:ring-champagne accent-champagne cursor-pointer" />
                 <div class="space-y-1">
                   <div class="flex items-center gap-2 flex-wrap">
-                    <span class="text-xs font-bold text-deep-forest">🍳 Chef-Prepared Coastal Breakfast</span>
+                    <span class="text-xs font-bold text-deep-forest">Chef-Prepared Coastal Breakfast</span>
                     <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-champagne/20 text-deep-forest">Available</span>
                   </div>
                   <p id="addon-breakfast-description" class="text-[11px] text-stone-600 leading-snug">
@@ -1209,25 +1207,25 @@
                   <label for="guest-phone-code" class="sr-only">Country Dial Code</label>
                   <select id="guest-phone-code" required aria-label="Country Dial Code"
                           class="bg-white border border-deep-forest/20 focus:border-line-accent rounded-lg px-3 py-2.5 text-xs text-deep-forest outline-none transition cursor-pointer shadow-sm font-medium flex-shrink-0 w-36">
-                    <option value="+254">🇰🇪 +254</option>
-                    <option value="+255">🇹🇿 +255</option>
-                    <option value="+256">🇺🇬 +256</option>
-                    <option value="+250">🇷🇼 +250</option>
-                    <option value="+251">🇪🇹 +251</option>
-                    <option value="+252">🇸🇴 +252</option>
-                    <option value="+253">🇩🇯 +253</option>
-                    <option value="+27">🇿🇦 +27</option>
-                    <option value="+234">🇳🇬 +234</option>
-                    <option value="+233">🇬🇭 +233</option>
-                    <option value="+44">🇬🇧 +44</option>
-                    <option value="+1">🇺🇸 +1</option>
-                    <option value="+49">🇩🇪 +49</option>
-                    <option value="+33">🇫🇷 +33</option>
-                    <option value="+971">🇦🇪 +971</option>
-                    <option value="+91">🇮🇳 +91</option>
-                    <option value="+86">🇨🇳 +86</option>
-                    <option value="+61">🇦🇺 +61</option>
-                    <option value="+81">🇯🇵 +81</option>
+                    <option value="+254">KE +254</option>
+                    <option value="+255">TZ +255</option>
+                    <option value="+256">UG +256</option>
+                    <option value="+250">RW +250</option>
+                    <option value="+251">ET +251</option>
+                    <option value="+252">SO +252</option>
+                    <option value="+253">DJ +253</option>
+                    <option value="+27">ZA +27</option>
+                    <option value="+234">NG +234</option>
+                    <option value="+233">GH +233</option>
+                    <option value="+44">GB +44</option>
+                    <option value="+1">US +1</option>
+                    <option value="+49">DE +49</option>
+                    <option value="+33">FR +33</option>
+                    <option value="+971">AE +971</option>
+                    <option value="+91">IN +91</option>
+                    <option value="+86">CN +86</option>
+                    <option value="+61">AU +61</option>
+                    <option value="+81">JP +81</option>
                   </select>
                   <input type="tel" id="guest-phone-number" required autocomplete="tel" inputmode="tel" placeholder="712 345 678"
                          class="flex-1 min-w-0 bg-white border border-deep-forest/20 focus:border-line-accent rounded-lg px-3.5 py-2.5 text-xs text-deep-forest outline-none transition shadow-sm font-medium" />
@@ -1240,15 +1238,15 @@
                 <div class="preferred-contact-options grid grid-cols-3 gap-2 sm:gap-2.5">
                   <label class="relative flex items-center justify-center gap-1.5 sm:gap-2 p-2.5 rounded-lg border border-line-accent/60 bg-champagne/10 hover:border-line-accent cursor-pointer transition text-xs font-semibold text-deep-forest contact-method-label has-[:checked]:border-line-accent has-[:checked]:bg-champagne/20">
                     <input type="radio" name="preferred-contact" value="WhatsApp / Text" checked class="accent-champagne" />
-                    <span>💬 WhatsApp / Text</span>
+                    <span>WhatsApp / Text</span>
                   </label>
                   <label class="relative flex items-center justify-center gap-1.5 sm:gap-2 p-2.5 rounded-lg border border-deep-forest/20 bg-white hover:border-line-accent cursor-pointer transition text-xs font-semibold text-deep-forest contact-method-label has-[:checked]:border-line-accent has-[:checked]:bg-champagne/20">
                     <input type="radio" name="preferred-contact" value="Phone Call" class="accent-champagne" />
-                    <span>📞 Phone Call</span>
+                    <span>Phone Call</span>
                   </label>
                   <label class="relative flex items-center justify-center gap-1.5 sm:gap-2 p-2.5 rounded-lg border border-deep-forest/20 bg-white hover:border-line-accent cursor-pointer transition text-xs font-semibold text-deep-forest contact-method-label has-[:checked]:border-line-accent has-[:checked]:bg-champagne/20">
                     <input type="radio" name="preferred-contact" value="Email" class="accent-champagne" />
-                    <span>✉️ Email</span>
+                    <span>Email</span>
                   </label>
                 </div>
               </div>
@@ -1277,7 +1275,7 @@
                     <input type="radio" name="payment-method-preference" value="pesapal" checked class="mt-1 accent-champagne" onchange="handlePaymentPreferenceChange()" />
                     <div class="space-y-1">
                       <div class="flex items-center gap-1.5 flex-wrap">
-                        <span class="text-xs font-bold text-deep-forest">💳 Pay Online via Pesapal</span>
+                        <span class="text-xs font-bold text-deep-forest">Pay Online via Pesapal</span>
                         <span class="text-[9px] uppercase font-bold px-1.5 py-0.5 bg-emerald-100 text-emerald-800 rounded">Instant Confirmation</span>
                       </div>
                       <p class="text-[11px] text-stone-600 leading-snug">
@@ -1291,7 +1289,7 @@
                     <input type="radio" name="payment-method-preference" value="inquiry" class="mt-1 accent-champagne" onchange="handlePaymentPreferenceChange()" />
                     <div class="space-y-1">
                       <div class="flex items-center gap-1.5 flex-wrap">
-                        <span class="text-xs font-bold text-deep-forest">💬 Request &amp; Pay Later</span>
+                        <span class="text-xs font-bold text-deep-forest">Request &amp; Pay Later</span>
                         <span class="text-[9px] uppercase font-bold px-1.5 py-0.5 bg-stone-100 text-stone-700 rounded">Zero Down Now</span>
                       </div>
                       <p class="text-[11px] text-stone-600 leading-snug">
@@ -1338,7 +1336,7 @@
                     <!-- ── PROMO / DISCOUNT CODE ENTRY ── -->
           <div id="booking-promo-section" class="bg-white/90 border border-line-accent/30 rounded-2xl p-4 shadow-xs space-y-2">
             <label for="promo-code-input" class="block text-[11px] font-bold uppercase tracking-wider text-deep-forest">
-              🎟️ Promo or Discount Code <span class="font-normal text-stone-500 normal-case">(Optional)</span>
+              Promo or Discount Code <span class="font-normal text-stone-500 normal-case">(Optional)</span>
             </label>
             <div class="flex items-stretch gap-2">
               <input
@@ -1377,11 +1375,11 @@
               <span id="summary-nights" class="font-medium text-deep-forest">Select dates</span>
             </div>
             <div id="summary-breakfast-row" class="hidden flex justify-between items-center text-xs text-emerald-800 bg-emerald-50 px-2.5 py-1.5 rounded-lg border border-emerald-200/60">
-              <span id="summary-breakfast-label" class="font-semibold">🍳 Coastal Breakfast Add-on:</span>
+              <span id="summary-breakfast-label" class="font-semibold">Coastal Breakfast Add-on:</span>
               <span id="summary-breakfast-cost" class="font-bold">+KSh 0</span>
             </div>
             <div id="summary-promo-row" class="hidden flex justify-between items-center text-xs text-emerald-800 bg-emerald-50 px-2.5 py-1.5 rounded-lg border border-emerald-200/60">
-              <span id="summary-promo-label" class="font-semibold">🎟️ Promo Discount:</span>
+              <span id="summary-promo-label" class="font-semibold">Promo Discount:</span>
               <span id="summary-promo-cost" class="font-bold font-mono">-KSh 0</span>
             </div>
             <div class="pt-3 border-t border-deep-forest/10 flex justify-between items-center">
@@ -1394,7 +1392,7 @@
             <!-- Dynamic Due Today & Balance Row -->
             <div id="summary-due-today-row" class="pt-2.5 border-t border-dashed border-deep-forest/15 flex justify-between items-center bg-champagne/10 -mx-5 -mb-5 p-4 rounded-b-2xl">
               <div>
-                <span id="summary-due-today-label" class="text-xs font-bold text-deep-forest block">🔒 Deposit Due Now (50% Pesapal):</span>
+                <span id="summary-due-today-label" class="text-xs font-bold text-deep-forest block">Deposit Due Now (50% Pesapal):</span>
                 <span id="summary-balance-label" class="text-[10px] text-stone-600 block">Balance due at check-in</span>
               </div>
               <div class="text-right">
@@ -1409,7 +1407,7 @@
             <button type="submit" id="booking-submit-btn"
                     class="w-full bg-green-panel hover:bg-deep-panel active:scale-[0.98] text-ink-gold border border-line-accent/40 hover:border-line-accent py-4 px-6 rounded-xl font-bold tracking-wider uppercase transition duration-300 shadow-xl flex items-center justify-center gap-3 text-sm md:text-base group cursor-pointer btn-sheen">
               <span class="text-ink-gold font-bold text-lg">✓</span>
-              <span id="booking-submit-btn-text">Proceed to Review &amp; Pay via Pesapal →</span>
+              <span id="booking-submit-btn-text">Proceed to Review &amp; Pay via Pesapal</span>
             </button>
             <div class="flex flex-wrap items-center justify-center gap-4 text-[11px] text-stone-600 pt-1 text-center">
               <span class="hidden sm:inline-flex items-center gap-1.5"><span class="text-status-emerald-600 font-bold">✓</span> Direct Host Rate</span>
@@ -1439,19 +1437,19 @@
       <div class="flex flex-wrap justify-center gap-2 md:gap-4 mb-12 border-b border-line-accent/15 pb-6">
         <button type="button" onclick="switchFaqTab('faq-domestic')" id="btn-faq-domestic"
                 class="faq-tab-btn px-5 py-3 rounded-full text-xs font-semibold min-h-[48px] inline-flex items-center justify-center tracking-wider uppercase transition duration-300 bg-champagne text-deep-forest shadow-lg">
-          🇰🇪 Domestic &amp; Local Travelers
+          KE Domestic &amp; Local Travelers
         </button>
         <button type="button" onclick="switchFaqTab('faq-international')" id="btn-faq-international"
                 class="faq-tab-btn px-5 py-3 rounded-full text-xs font-semibold min-h-[48px] inline-flex items-center justify-center tracking-wider uppercase transition duration-300 bg-canvas/60 text-muted-70 border border-line-accent/20 hover:border-line-accent hover:text-ink-gold">
-          🌍 International Visitors
+          International Visitors
         </button>
         <button type="button" onclick="switchFaqTab('faq-groups')" id="btn-faq-groups"
                 class="faq-tab-btn px-5 py-3 rounded-full text-xs font-semibold min-h-[48px] inline-flex items-center justify-center tracking-wider uppercase transition duration-300 bg-canvas/60 text-muted-70 border border-line-accent/20 hover:border-line-accent hover:text-ink-gold">
-          👥 Group &amp; Event Bookings
+          Group &amp; Event Bookings
         </button>
         <button type="button" onclick="switchFaqTab('faq-general')" id="btn-faq-general"
                 class="faq-tab-btn px-5 py-3 rounded-full text-xs font-semibold min-h-[48px] inline-flex items-center justify-center tracking-wider uppercase transition duration-300 bg-canvas/60 text-muted-70 border border-line-accent/20 hover:border-line-accent hover:text-ink-gold">
-          🏡 General Policies
+          General Policies
         </button>
       </div>
 
@@ -1698,8 +1696,6 @@
 
     <footer class="relative bg-dialog-footer border-t border-line-accent/20 overflow-hidden">
     <div class="h-px w-full bg-gradient-to-r from-transparent via-champagne/60 to-transparent" aria-hidden="true"></div>
-    <div class="pointer-events-none absolute -top-28 -left-24 w-72 h-72 rounded-full bg-champagne/5 blur-3xl" aria-hidden="true"></div>
-    <div class="pointer-events-none absolute -bottom-28 -right-24 w-72 h-72 rounded-full bg-emerald-500/5 blur-3xl" aria-hidden="true"></div>
 
     <div class="relative z-10 max-w-7xl mx-auto px-6 pt-16 pb-10">
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 lg:gap-10">
@@ -1723,33 +1719,33 @@
           <div class="flex items-center gap-2.5 pt-1">
             <!-- Instagram -->
             <a href="https://www.instagram.com/beakimhospitalitygroup/" target="_blank" rel="noopener noreferrer"
-               class="w-9 h-9 rounded-full flex items-center justify-center border border-line-accent/30 bg-raised/40 text-ink-gold hover:bg-champagne hover:text-deep-forest hover:border-line-accent hover:-translate-y-0.5 hover:shadow-lg hover:shadow-champagne/20 transition-all duration-300 active:scale-95 focus:outline-none focus:ring-2 focus:ring-champagne/50"
+               class="w-9 h-9 rounded-full flex items-center justify-center border border-line-accent/30 bg-raised/40 text-ink-gold hover:bg-champagne hover:text-deep-forest hover:border-line-accent hover:-translate-y-0.5 hover:shadow-lg hover:shadow-champagne/20 transition-[transform,background-color,border-color,color,box-shadow] duration-300 active:scale-95 focus:outline-none focus:ring-2 focus:ring-champagne/50"
                aria-label="Follow Beakim Hospitality Group on Instagram" title="Instagram - @beakimhospitalitygroup">
-              <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+              <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
             </a>
             <!-- Facebook -->
             <a href="https://www.facebook.com/beakimhospitalitygroup" target="_blank" rel="noopener noreferrer"
-               class="w-9 h-9 rounded-full flex items-center justify-center border border-line-accent/30 bg-raised/40 text-ink-gold hover:bg-champagne hover:text-deep-forest hover:border-line-accent hover:-translate-y-0.5 hover:shadow-lg hover:shadow-champagne/20 transition-all duration-300 active:scale-95 focus:outline-none focus:ring-2 focus:ring-champagne/50"
+               class="w-9 h-9 rounded-full flex items-center justify-center border border-line-accent/30 bg-raised/40 text-ink-gold hover:bg-champagne hover:text-deep-forest hover:border-line-accent hover:-translate-y-0.5 hover:shadow-lg hover:shadow-champagne/20 transition-[transform,background-color,border-color,color,box-shadow] duration-300 active:scale-95 focus:outline-none focus:ring-2 focus:ring-champagne/50"
                aria-label="Follow Beakim Hospitality Group on Facebook" title="Facebook - @beakimhospitalitygroup">
-              <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+              <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
             </a>
             <!-- X (Twitter) -->
             <a href="https://x.com/BeakimGroup" target="_blank" rel="noopener noreferrer"
-               class="w-9 h-9 rounded-full flex items-center justify-center border border-line-accent/30 bg-raised/40 text-ink-gold hover:bg-champagne hover:text-deep-forest hover:border-line-accent hover:-translate-y-0.5 hover:shadow-lg hover:shadow-champagne/20 transition-all duration-300 active:scale-95 focus:outline-none focus:ring-2 focus:ring-champagne/50"
+               class="w-9 h-9 rounded-full flex items-center justify-center border border-line-accent/30 bg-raised/40 text-ink-gold hover:bg-champagne hover:text-deep-forest hover:border-line-accent hover:-translate-y-0.5 hover:shadow-lg hover:shadow-champagne/20 transition-[transform,background-color,border-color,color,box-shadow] duration-300 active:scale-95 focus:outline-none focus:ring-2 focus:ring-champagne/50"
                aria-label="Follow Beakim Hospitality Group on X" title="X (Twitter) - @BeakimGroup">
-              <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+              <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
             </a>
             <!-- TikTok -->
             <a href="https://www.tiktok.com/@beakimhospitalitygroup" target="_blank" rel="noopener noreferrer"
-               class="w-9 h-9 rounded-full flex items-center justify-center border border-line-accent/30 bg-raised/40 text-ink-gold hover:bg-champagne hover:text-deep-forest hover:border-line-accent hover:-translate-y-0.5 hover:shadow-lg hover:shadow-champagne/20 transition-all duration-300 active:scale-95 focus:outline-none focus:ring-2 focus:ring-champagne/50"
+               class="w-9 h-9 rounded-full flex items-center justify-center border border-line-accent/30 bg-raised/40 text-ink-gold hover:bg-champagne hover:text-deep-forest hover:border-line-accent hover:-translate-y-0.5 hover:shadow-lg hover:shadow-champagne/20 transition-[transform,background-color,border-color,color,box-shadow] duration-300 active:scale-95 focus:outline-none focus:ring-2 focus:ring-champagne/50"
                aria-label="Follow Beakim Hospitality Group on TikTok" title="TikTok - @beakimhospitalitygroup">
-              <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.27 1.76-.23 1.04.14 2.19.92 2.93.81.81 2.05 1.09 3.16.71.71-.23 1.33-.76 1.67-1.41.34-.65.45-1.41.45-2.14V.02z"/></svg>
+              <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.27 1.76-.23 1.04.14 2.19.92 2.93.81.81 2.05 1.09 3.16.71.71-.23 1.33-.76 1.67-1.41.34-.65.45-1.41.45-2.14V.02z"/></svg>
             </a>
             <!-- YouTube -->
             <a href="https://www.youtube.com/@BeakimHospitalityGroup" target="_blank" rel="noopener noreferrer"
-               class="w-9 h-9 rounded-full flex items-center justify-center border border-line-accent/30 bg-raised/40 text-ink-gold hover:bg-champagne hover:text-deep-forest hover:border-line-accent hover:-translate-y-0.5 hover:shadow-lg hover:shadow-champagne/20 transition-all duration-300 active:scale-95 focus:outline-none focus:ring-2 focus:ring-champagne/50"
+               class="w-9 h-9 rounded-full flex items-center justify-center border border-line-accent/30 bg-raised/40 text-ink-gold hover:bg-champagne hover:text-deep-forest hover:border-line-accent hover:-translate-y-0.5 hover:shadow-lg hover:shadow-champagne/20 transition-[transform,background-color,border-color,color,box-shadow] duration-300 active:scale-95 focus:outline-none focus:ring-2 focus:ring-champagne/50"
                aria-label="Subscribe to Beakim Hospitality Group on YouTube" title="YouTube - @BeakimHospitalityGroup">
-              <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+              <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
             </a>
           </div>
         </div>

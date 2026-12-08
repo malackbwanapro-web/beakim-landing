@@ -1,0 +1,30 @@
+:root {
+  --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px; --space-4xl: 144px;
+  --text-xs: 0.8125rem; --text-sm: 0.875rem; --text-md: 1rem; --text-lg: 1.25rem; --text-xl: 1.5625rem; --text-2xl: 1.953rem; --text-3xl: 2.441rem;
+  --text-display-s: clamp(2.25rem, 4vw + 0.5rem, 3.75rem); --text-display: clamp(2.75rem, 5vw + 1rem, 5.25rem);
+  --text-section: clamp(2rem, 2.5vw + 1rem, 3.5rem); --text-title: clamp(1.25rem, 0.75vw + 0.875rem, 1.625rem); --text-lead: clamp(1.125rem, 0.35vw + 1rem, 1.375rem);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --ease-in: cubic-bezier(0.7, 0, 0.84, 0); --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms; --dur-short: 220ms; --dur-long: 420ms;
+  --color-error: oklch(52% 0.19 27); --color-success: oklch(50% 0.12 150);
+  --container: 1440px; --gutter: 64px; --gap-columns: 32px; --section-gap-s: 120px; --section-gap: 144px; --section-gap-l: 176px;
+  --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
+  --color-paper: rgb(var(--canvas)); --color-paper-2: rgb(var(--raised)); --color-paper-3: rgb(var(--moss-surface));
+  --color-ink: rgb(var(--ink-main)); --color-ink-2: rgb(var(--ink-strong)); --color-muted: rgb(var(--muted-color) / var(--muted-70-alpha));
+  --color-rule: rgb(var(--line-accent) / 0.22);
+  --color-accent: rgb(var(--ink-gold)); --color-accent-ink: var(--brand-forest-hex); --color-focus: rgb(var(--ink-accent));
+  --font-display: "Playfair Display", Georgia, serif; --font-body: "Inter", ui-sans-serif, system-ui, sans-serif; --font-outlier: var(--font-body);
+  --radius-card: 14px; --radius-pill: 999px; --rule-hair: 1px; --shadow-card: none;
+  --tracking-display: -0.02em;
+  --brand-gold-rgb: 184 150 90;
+  --brand-gold-bright-rgb: 212 175 55;
+  --brand-forest-hex: #0D2318;
+  --brand-bronze-hex: #7A5B20;
+  --whatsapp-green: #25D366;
+  --whatsapp-green-hover: #1EBE5D;
+  --whatsapp-green-rgb: 37 211 102;
+  --shadow-rgb: 0 0 0;
+  --light-shadow-rgb: 19 45 34;
+  --light-gold-rgb: 144 122 82;
+  --light-thumb-bg: #FFFEFA;
+  --sheen-rgb: 255 255 255;
+}
