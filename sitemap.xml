@@ -32,8 +32,20 @@
   </url>
   <url>
     <loc>https://www.beakimhospitalitygroup.co.ke/insights</loc>
-    <lastmod>2026-12-08</lastmod>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.beakimhospitalitygroup.co.ke/guides/sgr-miritini-to-diani-dongo-kundu-bypass</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.beakimhospitalitygroup.co.ke/guides/diani-beach-budget-from-nairobi</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
