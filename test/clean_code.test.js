@@ -1707,5 +1707,41 @@ console.log("42. Testing Independent Lead Email Fallback, CRM Retry & Gmail Reco
 }
 console.log("   ✅ Independent Lead Email Fallback, CRM Retry & Gmail Recovery Parity verified 100%.");
 
-console.log("\n🎉 ALL 42 CLEAN CODE UNIT TESTS PASSED WITH 100% SUCCESS!\n");
+// ── 43. TEST: FULL-FUNNEL GA4 CONVERSION TELEMETRY ──
+console.log("43. Testing Full-Funnel GA4 Conversion Telemetry...");
+{
+  const { trackBookingFunnelEvent, initializeConversionTelemetry } = require("../assets/js/main");
+  assert.strictEqual(typeof trackBookingFunnelEvent, "function", "trackBookingFunnelEvent must be exported");
+  assert.strictEqual(typeof initializeConversionTelemetry, "function", "initializeConversionTelemetry must be exported");
+
+  // Must not throw when window/gtag is absent
+  assert.doesNotThrow(() => trackBookingFunnelEvent("whatsapp_click", { page_path: "/", link_location: "footer" }));
+
+  // Must dispatch sanitized event payload when window.gtag is present
+  const prevWindow = global.window;
+  const captured = [];
+  global.window = {
+    gtag: (cmd, eventName, params) => captured.push({ cmd, eventName, params })
+  };
+  try {
+    trackBookingFunnelEvent("pesapal_checkout_initiated", {
+      property_name: "Beakim Darad",
+      payment_option: "DEPOSIT_50",
+      value: 2000,
+      currency: "KES",
+      guestEmail: "should-strip@example.com"
+    });
+    assert.strictEqual(captured.length, 1);
+    assert.strictEqual(captured[0].cmd, "event");
+    assert.strictEqual(captured[0].eventName, "pesapal_checkout_initiated");
+    assert.strictEqual(captured[0].params.value, 2000);
+    assert.strictEqual(captured[0].params.currency, "KES");
+    assert.strictEqual("guestEmail" in captured[0].params, false, "PII must be stripped");
+  } finally {
+    global.window = prevWindow;
+  }
+}
+console.log("   ✅ Full-Funnel GA4 Conversion Telemetry verified 100%.");
+
+console.log("\n🎉 ALL 43 CLEAN CODE UNIT TESTS PASSED WITH 100% SUCCESS!\n");
 

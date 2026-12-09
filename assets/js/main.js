@@ -12,6 +12,34 @@
 
 // ── 1. CONFIGURATION & DOMAIN CONSTANTS (ZERO MAGIC LITERALS) ──
 
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, (char) => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  }[char]));
+}
+
+function isSafeCheckoutRedirectUrl(rawUrl) {
+  if (!rawUrl || typeof rawUrl !== "string") return false;
+  try {
+    const parsed = new URL(rawUrl, window.location.origin);
+    if (parsed.protocol !== "https:") return false;
+    const allowedHosts = new Set([
+      "pay.pesapal.com",
+      "cybqa.pesapal.com",
+      "crm.beakimhospitalitygroup.co.ke",
+      "www.beakimhospitalitygroup.co.ke",
+      window.location.hostname
+    ]);
+    return allowedHosts.has(parsed.hostname);
+  } catch (_) {
+    return false;
+  }
+}
+
 const APP_CONFIG = Object.freeze({
   CONTACT: Object.freeze({
     PHONE_RAW: "254750864119",
@@ -173,7 +201,39 @@ const SafeStorageService = Object.freeze({
 
 const CrmSyncService = Object.freeze({
   resolveEndpoint() {
-    if (typeof window !== "undefined") {
+    function initializeConversionTelemetry() {
+  if (typeof document === "undefined") return;
+  document.addEventListener("click", (event) => {
+    const target = event.target && typeof event.target.closest === "function"
+      ? event.target.closest("a")
+      : null;
+    if (!target) return;
+
+    const href = target.getAttribute("href") || "";
+    const commAction = target.getAttribute("data-comm-action") || "";
+    const linkLocation = target.closest("footer")
+      ? "footer"
+      : target.closest(".site-contact-dock")
+        ? "floating_dock"
+        : "page_body";
+    const pagePath = typeof window !== "undefined" && window.location ? window.location.pathname : "/";
+
+    if (commAction === "whatsapp" || href.includes("wa.me")) {
+      trackBookingFunnelEvent("whatsapp_click", {
+        page_path: pagePath,
+        link_location: linkLocation
+      });
+    } else if (commAction === "phone" || href.startsWith("tel:")) {
+      trackBookingFunnelEvent("phone_click", {
+        page_path: pagePath,
+        phone_number: href.replace(/^tel:/, ""),
+        link_location: linkLocation
+      });
+    }
+  });
+}
+
+if (typeof window !== "undefined") {
       const host = window.location.hostname;
       if (host === "localhost" || host === "127.0.0.1") {
         return APP_CONFIG.CRM.LOCAL_ENDPOINT;
@@ -183,7 +243,39 @@ const CrmSyncService = Object.freeze({
   },
 
   resolveAvailabilityEndpoint() {
-    if (typeof window !== "undefined") {
+    function initializeConversionTelemetry() {
+  if (typeof document === "undefined") return;
+  document.addEventListener("click", (event) => {
+    const target = event.target && typeof event.target.closest === "function"
+      ? event.target.closest("a")
+      : null;
+    if (!target) return;
+
+    const href = target.getAttribute("href") || "";
+    const commAction = target.getAttribute("data-comm-action") || "";
+    const linkLocation = target.closest("footer")
+      ? "footer"
+      : target.closest(".site-contact-dock")
+        ? "floating_dock"
+        : "page_body";
+    const pagePath = typeof window !== "undefined" && window.location ? window.location.pathname : "/";
+
+    if (commAction === "whatsapp" || href.includes("wa.me")) {
+      trackBookingFunnelEvent("whatsapp_click", {
+        page_path: pagePath,
+        link_location: linkLocation
+      });
+    } else if (commAction === "phone" || href.startsWith("tel:")) {
+      trackBookingFunnelEvent("phone_click", {
+        page_path: pagePath,
+        phone_number: href.replace(/^tel:/, ""),
+        link_location: linkLocation
+      });
+    }
+  });
+}
+
+if (typeof window !== "undefined") {
       const host = window.location.hostname;
       if (host === "localhost" || host === "127.0.0.1") {
         return APP_CONFIG.CRM.LOCAL_AVAILABILITY_ENDPOINT;
@@ -1452,7 +1544,7 @@ function renderPromoFeedback(state, message = "") {
   feedbackEl.classList.remove("hidden");
   if (state === "applied" && activeWebsitePromo) {
     feedbackEl.className = "mt-2 flex items-center justify-between gap-2 rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-3 py-2 text-xs text-emerald-700";
-    feedbackEl.innerHTML = `<span class="font-semibold">✓ <strong>${activeWebsitePromo.code}</strong> applied (${activeWebsitePromo.label}) · You save <strong>KSh ${activeWebsitePromo.discountAmount.toLocaleString()}</strong></span><button type="button" onclick="handleRemovePromoCode()" class="underline font-bold hover:opacity-80 shrink-0 cursor-pointer">Remove</button>`;
+    feedbackEl.innerHTML = `<span class="font-semibold">✓ <strong>${escapeHtml(activeWebsitePromo.code)}</strong> applied (${escapeHtml(activeWebsitePromo.label)}) · You save <strong>KSh ${Number(activeWebsitePromo.discountAmount || 0).toLocaleString()}</strong></span><button type="button" onclick="handleRemovePromoCode()" class="underline font-bold hover:opacity-80 shrink-0 cursor-pointer">Remove</button>`;
   } else if (state === "error") {
     feedbackEl.className = "mt-2 rounded-xl border border-rose-500/35 bg-rose-500/10 px-3 py-2 text-xs text-rose-700 font-medium";
     feedbackEl.textContent = message || "Invalid discount code.";
@@ -1563,6 +1655,38 @@ function handleRemovePromoCode() {
   if (inputEl) inputEl.value = "";
   renderPromoFeedback(null);
   updateBookingPricing();
+}
+
+function initializeConversionTelemetry() {
+  if (typeof document === "undefined") return;
+  document.addEventListener("click", (event) => {
+    const target = event.target && typeof event.target.closest === "function"
+      ? event.target.closest("a")
+      : null;
+    if (!target) return;
+
+    const href = target.getAttribute("href") || "";
+    const commAction = target.getAttribute("data-comm-action") || "";
+    const linkLocation = target.closest("footer")
+      ? "footer"
+      : target.closest(".site-contact-dock")
+        ? "floating_dock"
+        : "page_body";
+    const pagePath = typeof window !== "undefined" && window.location ? window.location.pathname : "/";
+
+    if (commAction === "whatsapp" || href.includes("wa.me")) {
+      trackBookingFunnelEvent("whatsapp_click", {
+        page_path: pagePath,
+        link_location: linkLocation
+      });
+    } else if (commAction === "phone" || href.startsWith("tel:")) {
+      trackBookingFunnelEvent("phone_click", {
+        page_path: pagePath,
+        phone_number: href.replace(/^tel:/, ""),
+        link_location: linkLocation
+      });
+    }
+  });
 }
 
 if (typeof window !== "undefined") {
@@ -2309,7 +2433,10 @@ async function confirmAndSubmitInquiry() {
         trackBookingFunnelEvent("inquiry_submitted", {
           property_name: currentActiveInquiry.property,
           inquiry_id: fallbackRef,
-          channel: "direct_email_fallback"
+          channel: "direct_email_fallback",
+          payment_method: currentActiveInquiry.paymentMethodPreference || "inquiry",
+          value: Number(currentActiveInquiry.totals?.grandTotal || 0),
+          currency: "KES"
         });
         return;
       }
@@ -2323,7 +2450,10 @@ async function confirmAndSubmitInquiry() {
       renderInquirySuccessReceipt(currentActiveInquiry, inquiryId);
       trackBookingFunnelEvent("inquiry_submitted", {
         property_name: currentActiveInquiry.property,
-        inquiry_id: inquiryId
+        inquiry_id: inquiryId,
+        payment_method: currentActiveInquiry.paymentMethodPreference || "inquiry",
+        value: Number(currentActiveInquiry.totals?.grandTotal || 0),
+        currency: "KES"
       });
     } catch (renderError) {
       if (typeof console !== "undefined" && typeof console.error === "function") {
@@ -2442,8 +2572,8 @@ function renderInquirySuccessReceipt(inquirySummary, inquiryId) {
       <!-- Zone 2: Scrollable Content Body -->
       <div class="p-5 sm:p-6 space-y-4 overflow-y-auto flex-1 text-left">
         <div class="flex items-center justify-between bg-raised/80 border border-line-accent/30 px-4 py-2 rounded-xl text-xs font-mono text-ink-gold">
-          <span>Reference ID: <strong class="text-ink-strong">${inquiryId}</strong></span>
-          <button type="button" onclick="copyInquiryDetails('${inquiryId}')" class="hover:text-ink-strong transition inline-flex items-center gap-1 text-[11px] font-sans font-semibold bg-canvas/60 px-2.5 py-1 rounded border border-line-accent/20 cursor-pointer" title="Copy Reference ID">📋 Copy ID</button>
+          <span>Reference ID: <strong class="text-ink-strong">${escapeHtml(inquiryId)}</strong></span>
+          <button type="button" data-copy-inquiry-id="${escapeHtml(inquiryId)}" class="hover:text-ink-strong transition inline-flex items-center gap-1 text-[11px] font-sans font-semibold bg-canvas/60 px-2.5 py-1 rounded border border-line-accent/20 cursor-pointer" title="Copy Reference ID">📋 Copy ID</button>
         </div>
 
         <!-- SLA Guidance Box -->
@@ -2455,13 +2585,13 @@ function renderInquirySuccessReceipt(inquirySummary, inquiryId) {
             <span class="text-[10px] bg-success-panel/60 text-status-emerald-300 font-semibold px-2 py-0.5 rounded border border-emerald-500/30">Priority Desk Queue</span>
           </div>
           <p class="text-ink-main/90 leading-relaxed text-xs">
-            Our reservation desk (8:00 AM – 8:00 PM EAT) will review your dates for <strong class="text-ink-gold">${inquirySummary.property}</strong> and reach out via <strong class="text-ink-strong">${channelIcon} ${preferredContact}</strong> typically within <strong class="text-ink-gold">15–30 minutes during desk hours</strong> (8AM–8PM EAT; 24/7 on-call dispatch coverage) to confirm availability and provide your 50% reservation deposit link.
+            Our reservation desk (8:00 AM – 8:00 PM EAT) will review your dates for <strong class="text-ink-gold">${escapeHtml(inquirySummary.property)}</strong> and reach out via <strong class="text-ink-strong">${escapeHtml(channelIcon)} ${escapeHtml(preferredContact)}</strong> typically within <strong class="text-ink-gold">15–30 minutes during desk hours</strong> (8AM–8PM EAT; 24/7 on-call dispatch coverage) to confirm availability and provide your 50% reservation deposit link.
           </p>
           <div class="border-t border-line-accent/15 pt-2.5 space-y-1 text-[11px] text-muted-70">
-            <div class="flex justify-between gap-2"><span class="text-muted-50">Stay Dates:</span> <span class="text-ink-main font-medium text-right">${inquirySummary.dates}</span></div>
-            <div class="flex justify-between gap-2"><span class="text-muted-50">Guest:</span> <span class="text-ink-main font-medium text-right">${inquirySummary.name} (${inquirySummary.phone})</span></div>
-            ${inquirySummary.unitsCount && inquirySummary.unitsCount > 1 ? `<div class="flex justify-between gap-2"><span class="text-muted-50">Residences:</span> <span class="text-ink-gold font-bold text-right">${inquirySummary.unitsCount} Units</span></div>` : ""}
-            ${inquirySummary.estimatedTotal ? `<div class="flex justify-between gap-2 pt-1 border-t border-line-accent/10"><span class="text-muted-50">Estimated Total:</span> <span class="text-ink-gold font-bold text-right">${inquirySummary.estimatedTotal}</span></div>` : ""}
+            <div class="flex justify-between gap-2"><span class="text-muted-50">Stay Dates:</span> <span class="text-ink-main font-medium text-right">${escapeHtml(inquirySummary.dates)}</span></div>
+            <div class="flex justify-between gap-2"><span class="text-muted-50">Guest:</span> <span class="text-ink-main font-medium text-right">${escapeHtml(inquirySummary.name)} (${escapeHtml(inquirySummary.phone)})</span></div>
+            ${inquirySummary.unitsCount && inquirySummary.unitsCount > 1 ? `<div class="flex justify-between gap-2"><span class="text-muted-50">Residences:</span> <span class="text-ink-gold font-bold text-right">${escapeHtml(inquirySummary.unitsCount)} Units</span></div>` : ""}
+            ${inquirySummary.estimatedTotal ? `<div class="flex justify-between gap-2 pt-1 border-t border-line-accent/10"><span class="text-muted-50">Estimated Total:</span> <span class="text-ink-gold font-bold text-right">${escapeHtml(inquirySummary.estimatedTotal)}</span></div>` : ""}
           </div>
         </div>
 
@@ -2474,7 +2604,7 @@ function renderInquirySuccessReceipt(inquirySummary, inquiryId) {
           <p class="text-[11px] text-muted-70">
             Skip desk waiting: lock your reservation instantly by paying your deposit online via Pesapal (M-Pesa / Card).
           </p>
-          <button type="button" onclick="initiateInstantCheckoutFromReceipt('${inquiryId}')"
+          <button type="button" data-instant-checkout-id="${escapeHtml(inquiryId)}"
                   class="w-full bg-champagne/90 hover:bg-champagne text-deep-forest py-2.5 px-3 rounded-lg font-bold tracking-wider uppercase text-xs transition flex items-center justify-center gap-1.5 shadow-sm cursor-pointer">
             <span>💳</span>
             <span>Pay 50% Deposit Online via Pesapal →</span>
@@ -2494,7 +2624,7 @@ function renderInquirySuccessReceipt(inquirySummary, inquiryId) {
         </a>
 
         <div class="flex gap-2">
-          <button type="button" onclick="copyInquiryDetails('${encodeURIComponent(inquirySummary.messageText)}')"
+          <button type="button" data-copy-inquiry-message="true"
                   class="flex-1 bg-canvas/80 border border-line-accent/25 hover:border-line-accent text-ink-main/80 hover:text-ink-gold py-2.5 rounded-lg text-xs font-medium transition cursor-pointer">
             📋 Copy Details
           </button>
@@ -2506,6 +2636,20 @@ function renderInquirySuccessReceipt(inquirySummary, inquiryId) {
       </div>
     </div>
   `;
+  if (typeof modalElement.querySelector === "function") {
+    const copyIdBtn = modalElement.querySelector("[data-copy-inquiry-id]");
+    if (copyIdBtn) {
+      copyIdBtn.addEventListener("click", () => copyInquiryDetails(inquiryId));
+    }
+    const instantCheckoutBtn = modalElement.querySelector("[data-instant-checkout-id]");
+    if (instantCheckoutBtn) {
+      instantCheckoutBtn.addEventListener("click", () => initiateInstantCheckoutFromReceipt(inquiryId));
+    }
+    const copyMsgBtn = modalElement.querySelector("[data-copy-inquiry-message]");
+    if (copyMsgBtn) {
+      copyMsgBtn.addEventListener("click", () => copyInquiryDetails(encodeURIComponent(inquirySummary.messageText)));
+    }
+  }
   return modalElement.innerHTML;
 }
 
@@ -2703,6 +2847,12 @@ function renderModalActionFooter({ isPesapal, isFull, depositDue, fullAmount }) 
 
 function showInquiryReviewModal(inquirySummary) {
   currentActiveInquiry = inquirySummary;
+  trackBookingFunnelEvent("booking_review_opened", {
+    property_name: inquirySummary.property,
+    payment_method: inquirySummary.paymentMethodPreference || "inquiry",
+    value: Number(inquirySummary.totals?.grandTotal || 0),
+    currency: "KES"
+  });
   let modalElement = document.getElementById("inquiry-review-modal");
   if (!modalElement) {
     modalElement = document.createElement("div");
@@ -2809,6 +2959,12 @@ async function confirmAndInitiatePesapalCheckout() {
 
   const isFull = (currentActiveInquiry.paymentAmountOption || "DEPOSIT_50") === "FULL_100";
   const totals = currentActiveInquiry.totals || {};
+  trackBookingFunnelEvent("pesapal_checkout_initiated", {
+    property_name: currentActiveInquiry.property,
+    payment_option: currentActiveInquiry.paymentAmountOption || "DEPOSIT_50",
+    value: Number(isFull ? (totals.grandTotal || 0) : (totals.depositDue || 0)),
+    currency: "KES"
+  });
   const amountLabel = isFull
     ? (totals.formattedGrandTotal || currentActiveInquiry.estimatedTotal)
     : (totals.formattedDepositDue || "50% Deposit");
@@ -2830,6 +2986,9 @@ async function confirmAndInitiatePesapalCheckout() {
       }
 
       if (typeof window !== "undefined" && window.location) {
+        if (!isSafeCheckoutRedirectUrl(result.redirectUrl)) {
+          throw new Error("Blocked unsafe payment redirect URL.");
+        }
         window.location.href = result.redirectUrl;
       }
       return;
@@ -3672,6 +3831,38 @@ const BeakimDateRangePicker = {
   }
 };
 
+function initializeConversionTelemetry() {
+  if (typeof document === "undefined") return;
+  document.addEventListener("click", (event) => {
+    const target = event.target && typeof event.target.closest === "function"
+      ? event.target.closest("a")
+      : null;
+    if (!target) return;
+
+    const href = target.getAttribute("href") || "";
+    const commAction = target.getAttribute("data-comm-action") || "";
+    const linkLocation = target.closest("footer")
+      ? "footer"
+      : target.closest(".site-contact-dock")
+        ? "floating_dock"
+        : "page_body";
+    const pagePath = typeof window !== "undefined" && window.location ? window.location.pathname : "/";
+
+    if (commAction === "whatsapp" || href.includes("wa.me")) {
+      trackBookingFunnelEvent("whatsapp_click", {
+        page_path: pagePath,
+        link_location: linkLocation
+      });
+    } else if (commAction === "phone" || href.startsWith("tel:")) {
+      trackBookingFunnelEvent("phone_click", {
+        page_path: pagePath,
+        phone_number: href.replace(/^tel:/, ""),
+        link_location: linkLocation
+      });
+    }
+  });
+}
+
 if (typeof window !== "undefined") {
   window.BeakimDateRangePicker = BeakimDateRangePicker;
 }
@@ -4330,6 +4521,38 @@ function initializeFooterDockVisibility() {
   checkFooterFallback();
 }
 
+function initializeConversionTelemetry() {
+  if (typeof document === "undefined") return;
+  document.addEventListener("click", (event) => {
+    const target = event.target && typeof event.target.closest === "function"
+      ? event.target.closest("a")
+      : null;
+    if (!target) return;
+
+    const href = target.getAttribute("href") || "";
+    const commAction = target.getAttribute("data-comm-action") || "";
+    const linkLocation = target.closest("footer")
+      ? "footer"
+      : target.closest(".site-contact-dock")
+        ? "floating_dock"
+        : "page_body";
+    const pagePath = typeof window !== "undefined" && window.location ? window.location.pathname : "/";
+
+    if (commAction === "whatsapp" || href.includes("wa.me")) {
+      trackBookingFunnelEvent("whatsapp_click", {
+        page_path: pagePath,
+        link_location: linkLocation
+      });
+    } else if (commAction === "phone" || href.startsWith("tel:")) {
+      trackBookingFunnelEvent("phone_click", {
+        page_path: pagePath,
+        phone_number: href.replace(/^tel:/, ""),
+        link_location: linkLocation
+      });
+    }
+  });
+}
+
 if (typeof window !== "undefined") {
   window.addEventListener("DOMContentLoaded", () => {
     initializeMobileChromeClearance();
@@ -4354,6 +4577,7 @@ if (typeof window !== "undefined") {
     initializeFaqExclusiveAccordion();
     initializeSmartHeader();
     initializeFooterDockVisibility();
+    initializeConversionTelemetry();
   });
 }
 
@@ -4416,6 +4640,8 @@ if (typeof module !== "undefined" && module.exports) {
     initializeFaqExclusiveAccordion,
     initializeSmartHeader,
     initializeFooterDockVisibility,
+    trackBookingFunnelEvent,
+    initializeConversionTelemetry,
     renderInquiryNetworkFailure,
     renderInquiryCostBreakdown,
     BeakimDateRangePicker,
