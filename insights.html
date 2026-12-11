@@ -196,6 +196,8 @@
     ]
   }
   </script>
+  <script src="assets/js/catalog.js?v=2.3.0" defer></script>
+  <script src="assets/js/main.js?v=2.3.5" defer></script>
 </head>
 <body class="has-contact-dock font-body font-light antialiased bg-canvas text-ink-main overflow-x-clip selection:bg-champagne selection:text-deep-forest">
 
@@ -993,13 +995,6 @@
 
   <!-- ── CLIENT INTERACTION SCRIPTS ── -->
   <script>
-    function toggleMobileMenu() {
-      const menu = document.getElementById('mobile-menu');
-      if (menu) {
-        menu.classList.toggle('hidden');
-      }
-    }
-
     function filterArticles(category, evt) {
       const e = evt || window.event;
       const pills = document.querySelectorAll('.category-pill');
