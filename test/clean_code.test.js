@@ -1743,5 +1743,65 @@ console.log("43. Testing Full-Funnel GA4 Conversion Telemetry...");
 }
 console.log("   ✅ Full-Funnel GA4 Conversion Telemetry verified 100%.");
 
-console.log("\n🎉 ALL 43 CLEAN CODE UNIT TESTS PASSED WITH 100% SUCCESS!\n");
+// ── 44. TEST: FESTIVE SEASON PRICING ENGINE (DEC 15 - JAN 5) & CRM PARITY ──
+console.log("44. Testing Festive Season Pricing Engine (Dec 15 – Jan 5) & CRM Parity...");
+{
+  const { isFestiveSeasonDate } = require("../assets/js/catalog");
+  const { preparePublicInquiry } = require("../Beakim CRM/lib/public-inquiry");
+
+  assert.strictEqual(isFestiveSeasonDate("2026-12-14"), false);
+  assert.strictEqual(isFestiveSeasonDate("2026-12-15"), true);
+  assert.strictEqual(isFestiveSeasonDate("2026-12-31"), true);
+  assert.strictEqual(isFestiveSeasonDate("2027-01-01"), true);
+  assert.strictEqual(isFestiveSeasonDate("2027-01-05"), true);
+  assert.strictEqual(isFestiveSeasonDate("2027-01-06"), false);
+
+  // Diani Darling: 10,000 festive / 5,000 regular + split stays
+  assert.strictEqual(resolveStayPricing("darling-deluxe-studio", "2026-12-15", "2026-12-17").totalCost, 20000);
+  assert.strictEqual(resolveStayPricing("darling-deluxe-studio", "2026-12-14", "2026-12-16").totalCost, 15000);
+  assert.strictEqual(resolveStayPricing("darling-deluxe-studio", "2027-01-05", "2027-01-07").totalCost, 15000);
+  assert.strictEqual(resolveStayPricing("darling-deluxe-studio", "2027-01-06", "2027-01-08").totalCost, 10000);
+  assert.strictEqual(resolveStayPricing("darling-deluxe-studio", "2026-12-31", "2027-01-02").totalCost, 20000);
+
+  // Tower Cottages: 5,000 festive / 2,500 regular
+  assert.strictEqual(resolveStayPricing("tower-2br", "2026-12-20", "2026-12-22").totalCost, 10000);
+  assert.strictEqual(resolveStayPricing("tower-2br", "2027-01-06", "2027-01-08").totalCost, 5000);
+
+  // Beakim Darad 5 tiers on Dec 24-25
+  assert.strictEqual(resolveStayPricing("darad-std-no-ac", "2026-12-24", "2026-12-25").totalCost, 3000);
+  assert.strictEqual(resolveStayPricing("darad-std-ac", "2026-12-24", "2026-12-25").totalCost, 3500);
+  assert.strictEqual(resolveStayPricing("darad-superior-ac", "2026-12-24", "2026-12-25").totalCost, 4000);
+  assert.strictEqual(resolveStayPricing("darad-studio-kitchenette", "2026-12-24", "2026-12-25").totalCost, 4500);
+  assert.strictEqual(resolveStayPricing("darad-cottage", "2026-12-24", "2026-12-25").totalCost, 6000);
+
+  // Website <-> CRM server-side parity for split & rollover stays
+  const crmRollover = preparePublicInquiry({
+    guestName: "Seasonal Parity",
+    guestPhone: "+254712345678",
+    propertyId: "prop-3",
+    offeringId: "darling-deluxe-studio",
+    checkInDate: "2026-12-31",
+    checkOutDate: "2027-01-02",
+    adults: 2,
+    children: 0,
+    unitsCount: 1
+  });
+  assert.strictEqual(crmRollover.estimatedTotal, 20000);
+
+  const crmSplit = preparePublicInquiry({
+    guestName: "Seasonal Split",
+    guestPhone: "+254712345678",
+    propertyId: "prop-3",
+    offeringId: "darling-deluxe-studio",
+    checkInDate: "2027-01-05",
+    checkOutDate: "2027-01-07",
+    adults: 2,
+    children: 0,
+    unitsCount: 1
+  });
+  assert.strictEqual(crmSplit.estimatedTotal, 15000);
+}
+console.log("   ✅ Festive Season Pricing Engine (Dec 15 – Jan 5) & CRM Parity verified 100%.");
+
+console.log("\n🎉 ALL 44 CLEAN CODE UNIT TESTS PASSED WITH 100% SUCCESS!\n");
 

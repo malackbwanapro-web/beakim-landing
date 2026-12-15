@@ -693,6 +693,46 @@ const PROPERTY_RATE_CATALOG_FALLBACK = Object.freeze([
   { matcher: (id) => id.includes("Apartment"), rate: 75000, isMonthly: true }
 ]);
 
+function isFestiveNightLocal(dateStr) {
+  if (!dateStr || typeof dateStr !== "string") return false;
+  const m = dateStr.trim().match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!m) return false;
+  const month = parseInt(m[2], 10);
+  const day = parseInt(m[3], 10);
+  return (month === 12 && day >= 15) || (month === 1 && day <= 5);
+}
+
+function computeSeasonalAccommodationLocal(offering, checkInDateString, checkOutDateString) {
+  if (typeof computeSeasonalStayAccommodation === "function") {
+    return computeSeasonalStayAccommodation(offering, checkInDateString, checkOutDateString);
+  }
+  const durationDays = calculateDateDifferenceInDays(checkInDateString, checkOutDateString);
+  if (!offering || durationDays <= 0) {
+    return { totalCost: 0, durationDays: 0, festiveNights: 0, regularNights: 0, effectiveRate: offering ? offering.rate : 0, hasMixedRates: false };
+  }
+  const m = String(checkInDateString).trim().match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  const startUtc = m ? Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : NaN;
+  let totalCost = 0;
+  let festiveNights = 0;
+  let regularNights = 0;
+  for (let i = 0; i < durationDays; i++) {
+    const nightStr = !Number.isNaN(startUtc) ? new Date(startUtc + i * 86400000).toISOString().slice(0, 10) : checkInDateString;
+    const isFestive = typeof offering.festiveRate === "number" && offering.festiveRate > 0 && isFestiveNightLocal(nightStr);
+    const nightRate = isFestive ? offering.festiveRate : offering.rate;
+    totalCost += nightRate;
+    if (isFestive && nightRate !== offering.rate) festiveNights++;
+    else regularNights++;
+  }
+  return {
+    totalCost,
+    durationDays,
+    festiveNights,
+    regularNights,
+    effectiveRate: Math.round(totalCost / durationDays),
+    hasMixedRates: festiveNights > 0 && regularNights > 0
+  };
+}
+
 /**
  * Computes stay pricing and formatted summary metrics based on catalog offerings or fallback rules.
  */
@@ -707,7 +747,10 @@ function resolveStayPricing(propertyOrOfferingId, checkInDateString, checkOutDat
   let unitDisplayName = propertyOrOfferingId || APP_CONFIG.DEFAULTS.FALLBACK_PROPERTY_NAME;
 
   if (offering) {
-    rate = offering.rate;
+    const refDate = checkInDateString || getNairobiDateString(0);
+    rate = (typeof offering.festiveRate === "number" && offering.festiveRate > 0 && isFestiveNightLocal(refDate))
+      ? offering.festiveRate
+      : offering.rate;
     isMonthly = (offering.stayType === "monthly");
     unitDisplayName = offering.name;
   } else {
@@ -759,11 +802,23 @@ function resolveStayPricing(propertyOrOfferingId, checkInDateString, checkOutDat
 
   let durationText = "";
   let totalCost = 0;
+  let effectiveRate = rate;
+  let effectiveRateBasisText = rateBasisText;
 
   if (isMonthly) {
     const approximateMonths = Math.max(1, Math.round(durationDays / APP_CONFIG.TIME.DAYS_PER_MONTH));
     totalCost = rate * approximateMonths;
     durationText = `${durationDays} Days (~${approximateMonths} Mo)`;
+  } else if (offering && typeof offering.festiveRate === "number" && offering.festiveRate > 0) {
+    const seasonal = computeSeasonalAccommodationLocal(offering, checkInDateString, checkOutDateString);
+    totalCost = seasonal.totalCost;
+    effectiveRate = seasonal.effectiveRate;
+    durationText = `${durationDays} ${durationDays === 1 ? "Night" : "Nights"}`;
+    if (seasonal.hasMixedRates) {
+      effectiveRateBasisText = `${seasonal.regularNights} Reg + ${seasonal.festiveNights} Festive`;
+    } else if (seasonal.festiveNights > 0) {
+      effectiveRateBasisText = `KSh ${offering.festiveRate.toLocaleString()} / night (Festive)`;
+    }
   } else {
     totalCost = rate * durationDays;
     durationText = `${durationDays} ${durationDays === 1 ? "Night" : "Nights"}`;
@@ -772,10 +827,10 @@ function resolveStayPricing(propertyOrOfferingId, checkInDateString, checkOutDat
   return {
     propertyId,
     propertyName,
-    rate,
+    rate: effectiveRate,
     isMonthly,
     unitDisplayName,
-    rateBasisText,
+    rateBasisText: effectiveRateBasisText,
     durationDays,
     durationText,
     totalCost,
@@ -1504,6 +1559,7 @@ function handleDateOrAddonChange() {
     schedulePromoRevalidation();
   }
 
+  syncSeasonalRateDisplays(checkInDate || getNairobiDateString(0));
   const pricingSummary = resolveStayPricing(propertyValue, checkInDate, checkOutDate);
   const totals = calculateReservationTotals({
     pricingSummary,
@@ -4553,11 +4609,43 @@ function initializeConversionTelemetry() {
   });
 }
 
+/**
+ * Updates displayed seasonal rates across tagged DOM elements and booking dropdown options
+ * based on the given YYYY-MM-DD reference date (defaults to today in Africa/Nairobi).
+ */
+function syncSeasonalRateDisplays(referenceDateStr) {
+  if (typeof document === "undefined" || typeof getOfferingById !== "function") return;
+  const refDate = referenceDateStr || getNairobiDateString(0);
+  const isFestive = isFestiveNightLocal(refDate);
+
+  document.querySelectorAll("[data-seasonal-offering]").forEach(el => {
+    const offId = el.getAttribute("data-seasonal-offering");
+    const offering = getOfferingById(offId);
+    if (!offering) return;
+    const activeRate = (isFestive && typeof offering.festiveRate === "number") ? offering.festiveRate : offering.rate;
+    const format = el.getAttribute("data-rate-format") || "KSh {rate} / night";
+    el.textContent = format.replace("{rate}", activeRate.toLocaleString());
+  });
+
+  const propSelect = document.getElementById("booking-property");
+  if (propSelect && propSelect.options) {
+    Array.from(propSelect.options).forEach(opt => {
+      const offering = getOfferingById(opt.value);
+      if (!offering || typeof offering.festiveRate !== "number") return;
+      const activeRate = isFestive ? offering.festiveRate : offering.rate;
+      if (/KSh\s+[\d,]+\/night/i.test(opt.textContent)) {
+        opt.textContent = opt.textContent.replace(/KSh\s+[\d,]+\/night/i, `KSh ${activeRate.toLocaleString()}/night`);
+      }
+    });
+  }
+}
+
 if (typeof window !== "undefined") {
   window.addEventListener("DOMContentLoaded", () => {
     initializeMobileChromeClearance();
     initializeWhatsAppRouting();
     initializeDemoModeBanner();
+    syncSeasonalRateDisplays(getNairobiDateString(0));
     const checkInInput = document.getElementById("check-in");
     const checkOutInput = document.getElementById("check-out");
     initializeDatePickers(checkInInput, checkOutInput);

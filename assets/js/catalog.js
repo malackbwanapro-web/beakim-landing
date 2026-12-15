@@ -22,6 +22,7 @@ const BEAKIM_CATALOG = {
         name: "Garden View Cottage (1-Bedroom With AC)",
         dropdownLabel: "Beakim Darad - Garden View Cottage (1-Bedroom)",
         rate: 4000,
+        festiveRate: 6000,
         rateBasis: "per night",
         units: 3,
         bedrooms: 1,
@@ -39,6 +40,7 @@ const BEAKIM_CATALOG = {
         name: "Standard Room (Without AC, Shared Kitchen)",
         dropdownLabel: "Beakim Darad - Standard Room (Without AC)",
         rate: 1700,
+        festiveRate: 3000,
         rateBasis: "per night",
         units: 14,
         beds: 1,
@@ -55,6 +57,7 @@ const BEAKIM_CATALOG = {
         name: "Standard Room (With AC, Shared Kitchen)",
         dropdownLabel: "Beakim Darad - Standard Room (With AC)",
         rate: 2300,
+        festiveRate: 3500,
         rateBasis: "per night",
         units: 7,
         beds: 1,
@@ -71,6 +74,7 @@ const BEAKIM_CATALOG = {
         name: "Superior Room (With AC)",
         dropdownLabel: "Beakim Darad - Superior Room (With AC)",
         rate: 3000,
+        festiveRate: 4000,
         rateBasis: "per night",
         units: 12,
         beds: 1,
@@ -87,6 +91,7 @@ const BEAKIM_CATALOG = {
         name: "Ensuite Studio with Kitchenette (With AC)",
         dropdownLabel: "Beakim Darad - Ensuite Studio with Kitchenette",
         rate: 3000,
+        festiveRate: 4500,
         rateBasis: "per night",
         units: 9,
         beds: 1,
@@ -118,6 +123,7 @@ const BEAKIM_CATALOG = {
         name: "2-Bedroom Apartment",
         dropdownLabel: "Tower Cottages - 2-Bedroom Apartment",
         rate: 2500,
+        festiveRate: 5000,
         rateBasis: "per night",
         units: 3,
         bedrooms: 2,
@@ -149,6 +155,7 @@ const BEAKIM_CATALOG = {
         name: "Deluxe Studio Room (Kitchenette & Balcony)",
         dropdownLabel: "Diani Darling Cottages - Deluxe Studio Room",
         rate: 5000,
+        festiveRate: 10000,
         rateBasis: "per night",
         units: 16,
         beds: 1,
@@ -288,6 +295,80 @@ function getOfferingById(offeringId) {
   return null;
 }
 
+/**
+ * Returns true when a YYYY-MM-DD night falls in the annual Festive Season
+ * (December 15 through January 5 inclusive; January 6 returns to regular pricing).
+ */
+function isFestiveSeasonDate(dateStr) {
+  if (!dateStr || typeof dateStr !== 'string') return false;
+  const match = dateStr.trim().match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!match) return false;
+  const month = parseInt(match[2], 10);
+  const day = parseInt(match[3], 10);
+  return (month === 12 && day >= 15) || (month === 1 && day <= 5);
+}
+
+/**
+ * Resolves the active nightly rate for an offering on a given YYYY-MM-DD night.
+ */
+function resolveOfferingNightlyRate(offering, dateStr) {
+  if (!offering) return 0;
+  if (typeof offering.festiveRate === 'number' && offering.festiveRate > 0 && isFestiveSeasonDate(dateStr)) {
+    return offering.festiveRate;
+  }
+  return offering.rate;
+}
+
+/**
+ * Computes per-night accommodation cost over [checkInStr, checkOutStr),
+ * accurately handling stays that cross between regular and festive dates.
+ */
+function computeSeasonalStayAccommodation(offering, checkInStr, checkOutStr) {
+  if (!offering || !checkInStr || !checkOutStr) {
+    return { totalCost: offering ? offering.rate : 0, durationDays: 0, festiveNights: 0, regularNights: 0, effectiveRate: offering ? offering.rate : 0, hasMixedRates: false };
+  }
+  const startMatch = String(checkInStr).trim().match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  const endMatch = String(checkOutStr).trim().match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!startMatch || !endMatch) {
+    return { totalCost: 0, durationDays: 0, festiveNights: 0, regularNights: 0, effectiveRate: offering.rate, hasMixedRates: false };
+  }
+  const startUtc = Date.UTC(Number(startMatch[1]), Number(startMatch[2]) - 1, Number(startMatch[3]));
+  const endUtc = Date.UTC(Number(endMatch[1]), Number(endMatch[2]) - 1, Number(endMatch[3]));
+  const durationDays = Math.round((endUtc - startUtc) / 86400000);
+  if (durationDays <= 0) {
+    return { totalCost: 0, durationDays: 0, festiveNights: 0, regularNights: 0, effectiveRate: offering.rate, hasMixedRates: false };
+  }
+
+  let totalCost = 0;
+  let festiveNights = 0;
+  let regularNights = 0;
+  for (let i = 0; i < durationDays; i++) {
+    const nightDate = new Date(startUtc + i * 86400000).toISOString().slice(0, 10);
+    const nightRate = resolveOfferingNightlyRate(offering, nightDate);
+    totalCost += nightRate;
+    if (typeof offering.festiveRate === 'number' && nightRate === offering.festiveRate && offering.festiveRate !== offering.rate) {
+      festiveNights++;
+    } else {
+      regularNights++;
+    }
+  }
+  return {
+    totalCost,
+    durationDays,
+    festiveNights,
+    regularNights,
+    effectiveRate: Math.round(totalCost / durationDays),
+    hasMixedRates: festiveNights > 0 && regularNights > 0
+  };
+}
+
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { BEAKIM_CATALOG, BEAKIM_POLICIES, getOfferingById };
+  module.exports = {
+    BEAKIM_CATALOG,
+    BEAKIM_POLICIES,
+    getOfferingById,
+    isFestiveSeasonDate,
+    resolveOfferingNightlyRate,
+    computeSeasonalStayAccommodation
+  };
 }
