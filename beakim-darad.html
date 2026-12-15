@@ -88,7 +88,7 @@
   </script>
 
   <script src="assets/js/catalog.js?v=2.3.1" defer></script>
-  <script src="assets/js/main.js?v=2.3.6" defer></script>
+  <script src="assets/js/main.js?v=2.3.7" defer></script>
   <link rel="canonical" href="https://www.beakimhospitalitygroup.co.ke/beakim-darad" />
 
   <!-- Open Graph / Social Meta -->
@@ -272,12 +272,12 @@
               <h3 class="font-display text-3xl text-ink-main font-bold">Standard Rooms (Shared Kitchen)</h3>
             </div>
             <div class="bg-canvas border border-line-accent/30 text-ink-gold px-4 py-2 rounded-lg text-sm font-semibold tracking-wider">
-              From KSh 1,700 / NIGHT
+              <span data-seasonal-offering="darad-std-no-ac" data-rate-format="From KSh {rate} / NIGHT">From KSh 1,700 / NIGHT</span>
             </div>
           </div>
 
           <p class="text-sm md:text-base text-ink-main/80 leading-relaxed">
-            Our <strong class="text-ink-main">Standard Rooms</strong> offer comfortable, budget-conscious coastal living along Diani Beach Road. Organised into clusters sharing clean, fully equipped kitchens (3 units per kitchen), guests can choose between 14 ceiling-fan units at KSh 1,700/night or 7 air-conditioned units at KSh 2,300/night. All units include en-suite washrooms, high-speed Wi-Fi, and complete access to two resort swimming pools.
+            Our <strong class="text-ink-main">Standard Rooms</strong> offer comfortable, budget-conscious coastal living along Diani Beach Road. Organised into clusters sharing clean, fully equipped kitchens (3 units per kitchen), guests can choose between 14 ceiling-fan units at <span data-seasonal-offering="darad-std-no-ac" data-rate-format="KSh {rate}/night">KSh 1,700/night</span> or 7 air-conditioned units at <span data-seasonal-offering="darad-std-ac" data-rate-format="KSh {rate}/night">KSh 2,300/night</span>. All units include en-suite washrooms, high-speed Wi-Fi, and complete access to two resort swimming pools.
           </p>
 
           <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs text-muted-70">
@@ -304,11 +304,11 @@
           <div class="pt-2 flex flex-wrap gap-3">
             <a href="#booking-entry" onclick="selectUnit('Beakim Darad - Standard Room (Without AC)')" 
                class="inline-block bg-champagne hover:bg-driftwood text-deep-forest px-6 py-3 rounded text-xs font-semibold tracking-widest uppercase transition duration-300 shadow-md">
-              Book Standard (No AC) • KSh 1,700
+              <span data-seasonal-offering="darad-std-no-ac" data-rate-format="Book Standard (No AC) • KSh {rate}">Book Standard (No AC) • KSh 1,700</span>
             </a>
             <a href="#booking-entry" onclick="selectUnit('Beakim Darad - Standard Room (With AC)')" 
                class="inline-block bg-transparent hover:bg-champagne/10 text-ink-gold border border-line-accent/40 px-6 py-3 rounded text-xs font-semibold tracking-widest uppercase transition duration-300">
-              Book Standard (With AC) • KSh 2,300
+              <span data-seasonal-offering="darad-std-ac" data-rate-format="Book Standard (With AC) • KSh {rate}">Book Standard (With AC) • KSh 2,300</span>
             </a>
           </div>
         </div>
@@ -359,7 +359,7 @@
               <span class="text-xs font-semibold uppercase tracking-widest text-ink-gold">Offering Option 03 • 9 Units Available</span>
               <h3 class="font-display text-3xl text-ink-main font-bold">Spacious Studios</h3>
             </div>
-            <div class="bg-canvas border border-line-accent/30 text-ink-gold px-4 py-2 rounded-lg text-sm font-semibold tracking-wider">
+            <div class="bg-canvas border border-line-accent/30 text-ink-gold px-4 py-2 rounded-lg text-sm font-semibold tracking-wider" data-seasonal-offering="darad-studio-kitchenette" data-rate-format="KSh {rate} / NIGHT">
               KSh 3,000 / NIGHT
             </div>
           </div>
@@ -392,7 +392,7 @@
           <div class="pt-2">
             <a href="#booking-entry" onclick="selectUnit('Beakim Darad - Ensuite Studio with Kitchenette')" 
                class="inline-block bg-champagne hover:bg-driftwood text-deep-forest px-8 py-3.5 rounded text-xs font-semibold tracking-widest uppercase transition duration-300 shadow-md">
-              Book Spacious Studio • KSh 3,000
+              Book Spacious Studio • <span data-seasonal-offering="darad-studio-kitchenette" data-rate-format="KSh {rate}">KSh 3,000</span>
             </a>
           </div>
         </div>
@@ -450,7 +450,7 @@
               <span class="text-xs font-semibold uppercase tracking-widest text-ink-gold">Offering Option 04 • 12 Units Available</span>
               <h3 class="font-display text-3xl text-ink-main font-bold">Superior Rooms (Ensuite with AC)</h3>
             </div>
-            <div class="bg-canvas border border-line-accent/30 text-ink-gold px-4 py-2 rounded-lg text-sm font-semibold tracking-wider">
+            <div class="bg-canvas border border-line-accent/30 text-ink-gold px-4 py-2 rounded-lg text-sm font-semibold tracking-wider" data-seasonal-offering="darad-superior-ac" data-rate-format="KSh {rate} / NIGHT">
               KSh 3,000 / NIGHT
             </div>
           </div>
@@ -483,7 +483,7 @@
           <div class="pt-2">
             <a href="#booking-entry" onclick="selectUnit('Beakim Darad - Superior Room (With AC)')" 
                class="inline-block bg-champagne hover:bg-driftwood text-deep-forest px-8 py-3.5 rounded text-xs font-semibold tracking-widest uppercase transition duration-300 shadow-md">
-              Book Superior Room • KSh 3,000
+              Book Superior Room • <span data-seasonal-offering="darad-superior-ac" data-rate-format="KSh {rate}">KSh 3,000</span>
             </a>
           </div>
         </div>
@@ -535,7 +535,7 @@
               <h3 class="font-display text-3xl text-ink-main font-bold">Garden View Cottages (1-Bedroom With AC)</h3>
             </div>
             <div class="bg-canvas border border-line-accent/30 text-ink-gold px-4 py-2 rounded-lg text-sm font-semibold tracking-wider">
-              KSh 4,000 / NIGHT
+              <span data-seasonal-offering="darad-cottage" data-rate-format="KSh {rate} / NIGHT">KSh 4,000 / NIGHT</span>
             </div>
           </div>
 
@@ -567,7 +567,7 @@
           <div class="pt-2">
             <a href="#booking-entry" onclick="selectUnit('Beakim Darad - Garden View Cottage (1-Bedroom)')" 
                class="inline-block bg-champagne hover:bg-driftwood text-deep-forest px-8 py-3.5 rounded text-xs font-semibold tracking-widest uppercase transition duration-300 shadow-md">
-              Book Garden View Cottage • KSh 4,000
+              <span data-seasonal-offering="darad-cottage" data-rate-format="Book Garden View Cottage • KSh {rate}">Book Garden View Cottage • KSh 4,000</span>
             </a>
           </div>
         </div>

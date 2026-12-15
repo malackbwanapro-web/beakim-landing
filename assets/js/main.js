@@ -4637,6 +4637,14 @@ function syncSeasonalRateDisplays(referenceDateStr) {
         opt.textContent = opt.textContent.replace(/KSh\s+[\d,]+\/night/i, `KSh ${activeRate.toLocaleString()}/night`);
       }
     });
+    const daradRateLabel = document.getElementById("darad-property-rate-label");
+    const activeOffering = getOfferingById(propSelect.value);
+    if (daradRateLabel && activeOffering && activeOffering.propertyId === "beakim-darad") {
+      const activeRate = (isFestive && typeof activeOffering.festiveRate === "number") ? activeOffering.festiveRate : activeOffering.rate;
+      const activeCard = document.querySelector(`.darad-room-card[data-value="${propSelect.value}"] .font-display`);
+      const labelName = activeCard ? activeCard.textContent.trim() : activeOffering.name;
+      daradRateLabel.textContent = `Selected: ${labelName} (KSh ${activeRate.toLocaleString()} / night)`;
+    }
   }
 }
 
