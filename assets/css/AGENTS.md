@@ -63,3 +63,6 @@ Calendar range text now uses theme ink rather than fixed ivory; light weekday la
 `.bg-pattern` uses `isolation: isolate` with a `::before` pseudo-element (`z-index: -1`, `pointer-events: none`) for full-bleed edge-to-edge coverage. Forest Dark renders `../brand-pattern-tonal.webp` (`96px` mobile / `120px` desktop) at `var(--pattern-opacity)` (`0.24`); Ivory Light renders `../brand-pattern-tile.webp` tinted via `rgb(var(--line-accent) / var(--pattern-opacity))` (`0.11`).
 
 `.bg-pattern-footer` uses `isolation: isolate` with a `::before` pseudo-element (`z-index: -1`, `pointer-events: none`) masking `../brand-pattern-tile.webp` (`108px` mobile / `132px` desktop) edge-to-edge. Forest Dark tints via `rgb(var(--moss-surface) / var(--footer-pattern-opacity))` (`0.26`) for tone-on-tone FAQ-green cohesion; Ivory Light tints via `rgb(var(--line-accent) / var(--footer-pattern-opacity))` (`0.078`).
+
+## Smart Headroom Header — 16 December 2026
+`.site-header.is-header-hidden:has(:focus-visible)` reveals the hidden header only for keyboard navigation (`:focus-visible`), preventing mobile touch taps on header buttons from trapping `:focus-within` and pinning the header open on scroll.

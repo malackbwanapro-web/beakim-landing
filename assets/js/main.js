@@ -4512,14 +4512,16 @@ function initializeSmartHeader() {
   const HIDE_START_Y = 96;
   const DELTA_DOWN = 10;
   const DELTA_UP = 6;
-  let lastScrollY = Math.max(0, window.scrollY || 0);
+  const getScrollY = () => Math.max(0, window.scrollY || window.pageYOffset || document.documentElement.scrollTop || 0);
+  let lastScrollY = getScrollY();
   let ticking = false;
 
   const updateHeaderVisibility = () => {
     ticking = false;
-    const currentY = Math.max(0, window.scrollY || 0);
+    const currentY = getScrollY();
     const mobileMenu = document.getElementById("mobile-menu");
     const isMenuOpen = mobileMenu && !mobileMenu.classList.contains("hidden");
+    const isAtBottom = currentY + window.innerHeight >= document.documentElement.scrollHeight - 24;
 
     if (currentY <= HIDE_START_Y || isMenuOpen) {
       header.classList.remove("is-header-hidden");
@@ -4529,8 +4531,12 @@ function initializeSmartHeader() {
 
     if (currentY - lastScrollY > DELTA_DOWN) {
       header.classList.add("is-header-hidden");
+      const active = document.activeElement;
+      if (active && header.contains(active) && !/^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName) && typeof active.blur === "function") {
+        active.blur();
+      }
       lastScrollY = currentY;
-    } else if (lastScrollY - currentY > DELTA_UP) {
+    } else if (!isAtBottom && lastScrollY - currentY > DELTA_UP) {
       header.classList.remove("is-header-hidden");
       lastScrollY = currentY;
     }

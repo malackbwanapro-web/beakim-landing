@@ -82,3 +82,6 @@ Integrated official Pesapal v3 gateway directly into the public booking engine a
 - Extracted pure predicates `isPesapalPaymentSelected(summary)` and `isFullPaymentSelected(summary)` and removed identical-branch ternary in `renderInquiryCostBreakdown`.
 - Decomposed `handleDateOrAddonChange` into `syncBreakfastSummaryRow(totals)` and `syncPesapalSummaryPanel(totals)`, and decomposed `showInquiryReviewModal` into `renderModalPaymentToggle` and `renderModalActionFooter`.
 - Replaced inline `style.cssText` in `initializeDemoModeBanner()` with Tailwind utility classes.
+
+## Smart Header Mobile Scroll — 16 December 2026
+- `initializeSmartHeader()` blurs non-input header controls on downward scroll and guards against bottom-of-page rubber-band overscroll so the mobile header hides and reappears cleanly.
