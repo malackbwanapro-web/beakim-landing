@@ -42,7 +42,7 @@
   <!-- Compiled Production CSS -->
   <script data-theme-bootstrap>(function(){var t='dark';try{var s=localStorage.getItem('beakim-theme');if(s==='light'||s==='dark')t=s}catch(e){}document.documentElement.dataset.theme=t;var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=t==='light'?'#F7F4EE':'#0D2318'})();</script>
   <script src="assets/js/theme.js?v=2.3.0" defer></script>
-  <link rel="stylesheet" href="assets/css/styles.css?v=2.3.8" />
+  <link rel="stylesheet" href="assets/css/styles.css?v=2.3.9" />
 
   <!-- JSON-LD Structured Data Schema for Local Business & Organization SEO -->
   <script type="application/ld+json">
@@ -275,11 +275,17 @@
       </div>
     </div>
     <!-- Mobile Dropdown Menu -->
-    <div id="mobile-menu" class="hidden md:hidden bg-canvas border-b border-line-accent/20 px-6 py-4 space-y-3 text-xs font-semibold tracking-normal">
+    <div id="mobile-menu" class="hidden md:hidden bg-canvas border-b border-line-accent/20 px-6 py-4 space-y-1 text-xs font-semibold tracking-normal max-h-[calc(100dvh-5rem)] overflow-y-auto">
       <a href="/" class="block text-ink-gold">Home</a>
-      <a href="#properties" onclick="toggleMobileMenu()" class="block text-ink-main/80 hover:text-ink-gold">Our Properties</a>
+      <div class="py-2 my-1 border-y border-line-accent/15 space-y-0.5">
+        <span class="block text-[10px] font-semibold uppercase tracking-[0.18em] text-muted-60 pb-1">Properties</span>
+        <a href="/diani-darling" class="block text-ink-main/80 hover:text-ink-gold">Diani Darling</a>
+        <a href="/tower-cottages" class="block text-ink-main/80 hover:text-ink-gold">Tower Cottages</a>
+        <a href="/beakim-darad" class="block text-ink-main/80 hover:text-ink-gold">Beakim Darad</a>
+        <a href="/beakim-apartments" class="block text-ink-main/80 hover:text-ink-gold">Beakim Apartments</a>
+      </div>
       <a href="/insights" class="block text-ink-main/80 hover:text-ink-gold">Insights</a>
-      <a href="#booking-entry" onclick="toggleMobileMenu()" class="block text-ink-gold pt-2">Book Your Stay</a>
+      <a href="#booking-entry" onclick="toggleMobileMenu()" class="block text-ink-gold pt-1">Book Your Stay</a>
     </div>
   </header>
 
