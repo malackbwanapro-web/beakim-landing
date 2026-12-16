@@ -58,3 +58,8 @@ Diani hero keeps its primary rate prominent and optional breakfast in smaller bo
 2.3.0 semantic surfaces/inks/borders/status variables supply both themes. Fixed brand forest text on gold/white buttons remains fixed. theme-photo restores dark tokens for photographic overlays/gallery; theme-form-paper retains native light controls. The reserved toggle slot prevents loading CLS. Change input.css and rebuild, never edit styles.css.
 
 Calendar range text now uses theme ink rather than fixed ivory; light weekday labels use opaque bronze. Light hover shadows use a softer forest tint.
+
+## Brand pattern mask — 16 December 2026
+`.bg-pattern` uses `isolation: isolate` with a `::before` pseudo-element (`z-index: -1`, `pointer-events: none`) for full-bleed edge-to-edge coverage. Forest Dark renders `../brand-pattern-tonal.webp` (`96px` mobile / `120px` desktop) at `var(--pattern-opacity)` (`0.24`); Ivory Light renders `../brand-pattern-tile.webp` tinted via `rgb(var(--line-accent) / var(--pattern-opacity))` (`0.11`).
+
+`.bg-pattern-footer` uses `isolation: isolate` with a `::before` pseudo-element (`z-index: -1`, `pointer-events: none`) masking `../brand-pattern-tile.webp` (`108px` mobile / `132px` desktop) edge-to-edge. Forest Dark tints via `rgb(var(--moss-surface) / var(--footer-pattern-opacity))` (`0.26`) for tone-on-tone FAQ-green cohesion; Ivory Light tints via `rgb(var(--line-accent) / var(--footer-pattern-opacity))` (`0.078`).

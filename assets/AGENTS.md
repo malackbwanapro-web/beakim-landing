@@ -44,3 +44,6 @@ Corrective release 2.2.5 changes HTML/client CSS/JS only. The routing, benefits 
 
 ## Public themes — 5 November 2026
 Public themes use semantic Tailwind variables, a small early preference bootstrap and js/theme.js. No fonts, photography or UI dependencies were added. Read CSS/JS contracts before changing appearance.
+
+## Brand pattern tile — 14 December 2026
+`assets/brand-pattern-tile.webp` (384×384 RGBA alpha mask, 33.55 KB) and `assets/brand-pattern-tonal.webp` (512×512 woven botanical-damask tonal tile, ~50.6 KB) provide the seamless brand pattern consumed by `.bg-pattern` in `assets/css/input.css` across Forest Dark and Ivory Light.

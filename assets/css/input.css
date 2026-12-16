@@ -44,15 +44,77 @@
 }
 
 @layer utilities {
-  /* Diagonal Fine-Line Luxury Pattern */
+  /* Beakim Botanical-Damask Brand Pattern (Dual-Theme) */
   .bg-pattern {
-    background-image: repeating-linear-gradient(
-      45deg,
-      rgb(var(--brand-gold-rgb) / 0.05) 0px,
-      rgb(var(--brand-gold-rgb) / 0.05) 1px,
-      transparent 1px,
-      transparent 12px
-    );
+    position: relative;
+    isolation: isolate;
+  }
+  .bg-pattern::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image: url("../brand-pattern-tonal.webp");
+    background-repeat: repeat;
+    background-size: 96px 96px;
+    background-position: center;
+    opacity: var(--pattern-opacity, 0.24);
+  }
+  @media (min-width: 768px) {
+    .bg-pattern::before {
+      background-size: 120px 120px;
+    }
+  }
+  :root[data-theme="light"] .bg-pattern::before {
+    background-image: none;
+    background-color: rgb(var(--line-accent) / var(--pattern-opacity, 0.11));
+    opacity: 1;
+    -webkit-mask-image: url("../brand-pattern-tile.webp");
+    mask-image: url("../brand-pattern-tile.webp");
+    -webkit-mask-repeat: repeat;
+    mask-repeat: repeat;
+    -webkit-mask-size: 96px 96px;
+    mask-size: 96px 96px;
+    -webkit-mask-position: center;
+    mask-position: center;
+  }
+  @media (min-width: 768px) {
+    :root[data-theme="light"] .bg-pattern::before {
+      -webkit-mask-size: 120px 120px;
+      mask-size: 120px 120px;
+    }
+  }
+
+  /* Beakim Footer Tone-on-Tone Botanical-Damask Pattern */
+  .bg-pattern-footer {
+    position: relative;
+    isolation: isolate;
+  }
+  .bg-pattern-footer::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-color: rgb(var(--moss-surface) / var(--footer-pattern-opacity, 0.26));
+    -webkit-mask-image: url("../brand-pattern-tile.webp");
+    mask-image: url("../brand-pattern-tile.webp");
+    -webkit-mask-repeat: repeat;
+    mask-repeat: repeat;
+    -webkit-mask-size: 108px 108px;
+    mask-size: 108px 108px;
+    -webkit-mask-position: center;
+    mask-position: center;
+  }
+  @media (min-width: 768px) {
+    .bg-pattern-footer::before {
+      -webkit-mask-size: 132px 132px;
+      mask-size: 132px 132px;
+    }
+  }
+  :root[data-theme="light"] .bg-pattern-footer::before {
+    background-color: rgb(var(--line-accent) / var(--footer-pattern-opacity, 0.078));
   }
 
   /* Live Pulse Animation */
@@ -521,6 +583,8 @@ html { scroll-padding-top: calc(var(--site-header-height) + 16px); }
   --subtle-60-alpha: 0.6;
   --muted-70-alpha: 0.7;
   --subtle-70-alpha: 0.7;
+  --pattern-opacity: 0.24;
+  --footer-pattern-opacity: 0.26;
   color-scheme: dark;
 }
 :root[data-theme="light"] {
@@ -577,6 +641,8 @@ html { scroll-padding-top: calc(var(--site-header-height) + 16px); }
   --subtle-60-alpha: 1;
   --muted-70-alpha: 1;
   --subtle-70-alpha: 1;
+  --pattern-opacity: 0.11;
+  --footer-pattern-opacity: 0.078;
   color-scheme: light;
 }
 /* Photo overlays and gallery viewing retain the original dark contrast context. */
