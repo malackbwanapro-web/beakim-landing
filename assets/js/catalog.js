@@ -295,17 +295,27 @@ function getOfferingById(offeringId) {
   return null;
 }
 
+const MS_PER_DAY = 86400000;
+const ISO_DATE_REGEX = /^(\d{4})-(\d{2})-(\d{2})$/;
+const FESTIVE_SEASON = Object.freeze({
+  START_MONTH: 12,
+  START_DAY: 15,
+  END_MONTH: 1,
+  END_DAY: 5
+});
+
 /**
  * Returns true when a YYYY-MM-DD night falls in the annual Festive Season
  * (December 15 through January 5 inclusive; January 6 returns to regular pricing).
  */
 function isFestiveSeasonDate(dateStr) {
   if (!dateStr || typeof dateStr !== 'string') return false;
-  const match = dateStr.trim().match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  const match = dateStr.trim().match(ISO_DATE_REGEX);
   if (!match) return false;
   const month = parseInt(match[2], 10);
   const day = parseInt(match[3], 10);
-  return (month === 12 && day >= 15) || (month === 1 && day <= 5);
+  return (month === FESTIVE_SEASON.START_MONTH && day >= FESTIVE_SEASON.START_DAY) ||
+    (month === FESTIVE_SEASON.END_MONTH && day <= FESTIVE_SEASON.END_DAY);
 }
 
 /**
@@ -327,14 +337,14 @@ function computeSeasonalStayAccommodation(offering, checkInStr, checkOutStr) {
   if (!offering || !checkInStr || !checkOutStr) {
     return { totalCost: offering ? offering.rate : 0, durationDays: 0, festiveNights: 0, regularNights: 0, effectiveRate: offering ? offering.rate : 0, hasMixedRates: false };
   }
-  const startMatch = String(checkInStr).trim().match(/^(\d{4})-(\d{2})-(\d{2})$/);
-  const endMatch = String(checkOutStr).trim().match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  const startMatch = String(checkInStr).trim().match(ISO_DATE_REGEX);
+  const endMatch = String(checkOutStr).trim().match(ISO_DATE_REGEX);
   if (!startMatch || !endMatch) {
     return { totalCost: 0, durationDays: 0, festiveNights: 0, regularNights: 0, effectiveRate: offering.rate, hasMixedRates: false };
   }
   const startUtc = Date.UTC(Number(startMatch[1]), Number(startMatch[2]) - 1, Number(startMatch[3]));
   const endUtc = Date.UTC(Number(endMatch[1]), Number(endMatch[2]) - 1, Number(endMatch[3]));
-  const durationDays = Math.round((endUtc - startUtc) / 86400000);
+  const durationDays = Math.round((endUtc - startUtc) / MS_PER_DAY);
   if (durationDays <= 0) {
     return { totalCost: 0, durationDays: 0, festiveNights: 0, regularNights: 0, effectiveRate: offering.rate, hasMixedRates: false };
   }
@@ -343,7 +353,7 @@ function computeSeasonalStayAccommodation(offering, checkInStr, checkOutStr) {
   let festiveNights = 0;
   let regularNights = 0;
   for (let i = 0; i < durationDays; i++) {
-    const nightDate = new Date(startUtc + i * 86400000).toISOString().slice(0, 10);
+    const nightDate = new Date(startUtc + i * MS_PER_DAY).toISOString().slice(0, 10);
     const nightRate = resolveOfferingNightlyRate(offering, nightDate);
     totalCost += nightRate;
     if (typeof offering.festiveRate === 'number' && nightRate === offering.festiveRate && offering.festiveRate !== offering.rate) {

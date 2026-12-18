@@ -199,89 +199,47 @@ const SafeStorageService = Object.freeze({
   }
 });
 
-const CrmSyncService = Object.freeze({
-  resolveEndpoint() {
-    function initializeConversionTelemetry() {
-  if (typeof document === "undefined") return;
-  document.addEventListener("click", (event) => {
-    const target = event.target && typeof event.target.closest === "function"
-      ? event.target.closest("a")
-      : null;
-    if (!target) return;
-
-    const href = target.getAttribute("href") || "";
-    const commAction = target.getAttribute("data-comm-action") || "";
-    const linkLocation = target.closest("footer")
-      ? "footer"
-      : target.closest(".site-contact-dock")
-        ? "floating_dock"
-        : "page_body";
-    const pagePath = typeof window !== "undefined" && window.location ? window.location.pathname : "/";
-
-    if (commAction === "whatsapp" || href.includes("wa.me")) {
-      trackBookingFunnelEvent("whatsapp_click", {
-        page_path: pagePath,
-        link_location: linkLocation
-      });
-    } else if (commAction === "phone" || href.startsWith("tel:")) {
-      trackBookingFunnelEvent("phone_click", {
-        page_path: pagePath,
-        phone_number: href.replace(/^tel:/, ""),
-        link_location: linkLocation
-      });
+async function fetchJsonWithTimeout(url, fetchOptions, timeoutMs, logTag) {
+  let timeoutId = null;
+  try {
+    let controller = null;
+    if (typeof AbortController !== "undefined") {
+      controller = new AbortController();
+      timeoutId = setTimeout(() => controller.abort(), timeoutMs);
     }
-  });
+    const response = await fetch(url, {
+      ...fetchOptions,
+      signal: controller ? controller.signal : undefined
+    });
+    const data = response && typeof response.json === "function" ? await response.json().catch(() => null) : null;
+    return { ok: Boolean(response && response.ok), status: response ? response.status : 0, data, networkError: false };
+  } catch (err) {
+    if (typeof console !== "undefined" && typeof console.debug === "function") {
+      console.debug(`[CrmSyncService] ${logTag}:`, err && err.message);
+    }
+    return { ok: false, status: 0, data: null, networkError: true };
+  } finally {
+    if (timeoutId) clearTimeout(timeoutId);
+  }
 }
 
-if (typeof window !== "undefined") {
-      const host = window.location.hostname;
-      if (host === "localhost" || host === "127.0.0.1") {
-        return APP_CONFIG.CRM.LOCAL_ENDPOINT;
-      }
-    }
-    return APP_CONFIG.CRM.PRODUCTION_ENDPOINT;
+function isLocalDevelopmentHost() {
+  if (typeof window === "undefined" || !window.location) return false;
+  const host = window.location.hostname;
+  return host === "localhost" || host === "127.0.0.1";
+}
+
+const CrmSyncService = Object.freeze({
+  resolveEndpoint() {
+    return isLocalDevelopmentHost()
+      ? APP_CONFIG.CRM.LOCAL_ENDPOINT
+      : APP_CONFIG.CRM.PRODUCTION_ENDPOINT;
   },
 
   resolveAvailabilityEndpoint() {
-    function initializeConversionTelemetry() {
-  if (typeof document === "undefined") return;
-  document.addEventListener("click", (event) => {
-    const target = event.target && typeof event.target.closest === "function"
-      ? event.target.closest("a")
-      : null;
-    if (!target) return;
-
-    const href = target.getAttribute("href") || "";
-    const commAction = target.getAttribute("data-comm-action") || "";
-    const linkLocation = target.closest("footer")
-      ? "footer"
-      : target.closest(".site-contact-dock")
-        ? "floating_dock"
-        : "page_body";
-    const pagePath = typeof window !== "undefined" && window.location ? window.location.pathname : "/";
-
-    if (commAction === "whatsapp" || href.includes("wa.me")) {
-      trackBookingFunnelEvent("whatsapp_click", {
-        page_path: pagePath,
-        link_location: linkLocation
-      });
-    } else if (commAction === "phone" || href.startsWith("tel:")) {
-      trackBookingFunnelEvent("phone_click", {
-        page_path: pagePath,
-        phone_number: href.replace(/^tel:/, ""),
-        link_location: linkLocation
-      });
-    }
-  });
-}
-
-if (typeof window !== "undefined") {
-      const host = window.location.hostname;
-      if (host === "localhost" || host === "127.0.0.1") {
-        return APP_CONFIG.CRM.LOCAL_AVAILABILITY_ENDPOINT;
-      }
-    }
-    return APP_CONFIG.CRM.PRODUCTION_AVAILABILITY_ENDPOINT;
+    return isLocalDevelopmentHost()
+      ? APP_CONFIG.CRM.LOCAL_AVAILABILITY_ENDPOINT
+      : APP_CONFIG.CRM.PRODUCTION_AVAILABILITY_ENDPOINT;
   },
 
   resolvePropertyId(selection) {
@@ -327,82 +285,45 @@ if (typeof window !== "undefined") {
 
   async checkAvailability({ propertyId, checkInDate, checkOutDate, offeringId, adults, children, unitsCount = 1 }) {
     if (!checkInDate || !checkOutDate) return null;
-    try {
-      const baseEndpoint = this.resolveAvailabilityEndpoint();
-      const url = new URL(baseEndpoint);
-      if (propertyId) url.searchParams.set("propertyId", propertyId);
-      if (offeringId) url.searchParams.set("offeringId", offeringId);
-      if (adults) url.searchParams.set("adults", String(adults));
-      if (children) url.searchParams.set("children", String(children));
-      if (unitsCount) url.searchParams.set("units", String(unitsCount));
-      url.searchParams.set("checkIn", checkInDate);
-      url.searchParams.set("checkOut", checkOutDate);
+    const baseEndpoint = this.resolveAvailabilityEndpoint();
+    const url = new URL(baseEndpoint);
+    if (propertyId) url.searchParams.set("propertyId", propertyId);
+    if (offeringId) url.searchParams.set("offeringId", offeringId);
+    if (adults) url.searchParams.set("adults", String(adults));
+    if (children) url.searchParams.set("children", String(children));
+    if (unitsCount) url.searchParams.set("units", String(unitsCount));
+    url.searchParams.set("checkIn", checkInDate);
+    url.searchParams.set("checkOut", checkOutDate);
 
-      let controller = null;
-      let timeoutId = null;
-
-      if (typeof AbortController !== "undefined") {
-        controller = new AbortController();
-        timeoutId = setTimeout(() => controller.abort(), APP_CONFIG.CRM.SYNC_TIMEOUT_MS);
-      }
-
-      const response = await fetch(url.toString(), {
-        method: "GET",
-        headers: {
-          "Accept": "application/json"
-        },
-        signal: controller ? controller.signal : undefined
-      });
-
-      if (timeoutId) clearTimeout(timeoutId);
-
-      if (response && response.ok) {
-        return await response.json();
-      }
-    } catch (err) {
-      if (typeof console !== "undefined" && typeof console.debug === "function") {
-        console.debug("[CrmSyncService] Availability check bypassed:", err && err.message);
-      }
-    }
-    return null;
+    const result = await fetchJsonWithTimeout(
+      url.toString(),
+      { method: "GET", headers: { "Accept": "application/json" } },
+      APP_CONFIG.CRM.SYNC_TIMEOUT_MS,
+      "Availability check bypassed"
+    );
+    return result.ok ? result.data : null;
   },
 
   async sendInquiryWithStatus(inquiryPayload) {
-    let timeoutId = null;
-    try {
-      const endpoint = this.resolveEndpoint();
-      let controller = null;
-
-      if (typeof AbortController !== "undefined") {
-        controller = new AbortController();
-        timeoutId = setTimeout(() => controller.abort(), APP_CONFIG.CRM.SYNC_TIMEOUT_MS);
-      }
-
-      const response = await fetch(endpoint, {
+    const result = await fetchJsonWithTimeout(
+      this.resolveEndpoint(),
+      {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Accept": "application/json"
-        },
-        body: JSON.stringify(inquiryPayload),
-        signal: controller ? controller.signal : undefined
-      });
-
-      if (timeoutId) clearTimeout(timeoutId);
-
-      const data = response && typeof response.json === "function" ? await response.json().catch(() => null) : null;
-      if (response && response.ok) {
-        return { ok: true, status: response.status, data, retryable: false };
-      }
-      const status = response ? response.status : 0;
-      return { ok: false, status, data, retryable: status === 0 || status >= 500 || status === 429 };
-    } catch (err) {
-      if (timeoutId) clearTimeout(timeoutId);
-      if (typeof console !== "undefined" && typeof console.debug === "function") {
-        console.debug("[CrmSyncService] Intake sync error:", err && err.message);
-      }
-      return { ok: false, status: 0, data: null, retryable: true };
+        headers: { "Content-Type": "application/json", "Accept": "application/json" },
+        body: JSON.stringify(inquiryPayload)
+      },
+      APP_CONFIG.CRM.SYNC_TIMEOUT_MS,
+      "Intake sync error"
+    );
+    if (result.ok) {
+      return { ok: true, status: result.status, data: result.data, retryable: false };
     }
+    return {
+      ok: false,
+      status: result.status,
+      data: result.data,
+      retryable: result.networkError || result.status === 0 || result.status >= 500 || result.status === 429
+    };
   },
 
   async sendInquiry(inquiryPayload) {
@@ -412,70 +333,35 @@ if (typeof window !== "undefined") {
 
   async sendDirectLeadEmail(inquiryPayload) {
     if (typeof fetch !== "function") return { ok: false, status: 0, data: null };
-    let timeoutId = null;
-    try {
-      let controller = null;
-      if (typeof AbortController !== "undefined") {
-        controller = new AbortController();
-        timeoutId = setTimeout(() => controller.abort(), APP_CONFIG.CRM.EMAIL_TIMEOUT_MS);
-      }
-      const response = await fetch(APP_CONFIG.CRM.EMAIL_ENDPOINT, {
+    const result = await fetchJsonWithTimeout(
+      APP_CONFIG.CRM.EMAIL_ENDPOINT,
+      {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Accept": "application/json"
-        },
-        body: JSON.stringify(inquiryPayload),
-        signal: controller ? controller.signal : undefined
-      });
-      if (timeoutId) clearTimeout(timeoutId);
-      const data = response && typeof response.json === "function" ? await response.json().catch(() => null) : null;
-      return { ok: Boolean(response && response.ok), status: response ? response.status : 0, data };
-    } catch (err) {
-      if (timeoutId) clearTimeout(timeoutId);
-      if (typeof console !== "undefined" && typeof console.debug === "function") {
-        console.debug("[CrmSyncService] Direct email dispatch error:", err && err.message);
-      }
-      return { ok: false, status: 0, data: null };
-    }
+        headers: { "Content-Type": "application/json", "Accept": "application/json" },
+        body: JSON.stringify(inquiryPayload)
+      },
+      APP_CONFIG.CRM.EMAIL_TIMEOUT_MS,
+      "Direct email dispatch error"
+    );
+    return { ok: result.ok, status: result.status, data: result.data };
   },
 
   async initiateInstantCheckout(inquiryPayload, paymentOption = "DEPOSIT") {
-    try {
-      const endpoint = this.resolveEndpoint();
-      let controller = null;
-      let timeoutId = null;
-
-      if (typeof AbortController !== "undefined") {
-        controller = new AbortController();
-        timeoutId = setTimeout(() => controller.abort(), APP_CONFIG.PAYMENT.CHECKOUT_TIMEOUT_MS);
-      }
-
-      const response = await fetch(endpoint, {
+    const result = await fetchJsonWithTimeout(
+      this.resolveEndpoint(),
+      {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Accept": "application/json"
-        },
+        headers: { "Content-Type": "application/json", "Accept": "application/json" },
         body: JSON.stringify({
           action: "instant-checkout",
           paymentOption,
           ...inquiryPayload
-        }),
-        signal: controller ? controller.signal : undefined
-      });
-
-      if (timeoutId) clearTimeout(timeoutId);
-
-      if (response) {
-        return await response.json();
-      }
-    } catch (err) {
-      if (typeof console !== "undefined" && typeof console.debug === "function") {
-        console.debug("[CrmSyncService] Instant checkout request error:", err && err.message);
-      }
-    }
-    return null;
+        })
+      },
+      APP_CONFIG.PAYMENT.CHECKOUT_TIMEOUT_MS,
+      "Instant checkout request error"
+    );
+    return result.data;
   }
 });
 
@@ -1630,6 +1516,36 @@ function schedulePromoRevalidation() {
   }, 260);
 }
 
+function readBookingStayCriteria() {
+  const propertyElement = document.getElementById("booking-property") || document.getElementById("property");
+  const checkInElement = document.getElementById("check-in");
+  const checkOutElement = document.getElementById("check-out");
+  const adultsElement = document.getElementById("guests-adults");
+  const childrenElement = document.getElementById("guests-children");
+  const breakfastCheckbox = document.getElementById("addon-breakfast");
+
+  const propertyValue = propertyElement ? propertyElement.value : "";
+  const checkInDate = checkInElement ? checkInElement.value : "";
+  const checkOutDate = checkOutElement ? checkOutElement.value : "";
+  const offering = typeof getOfferingById === "function" ? getOfferingById(propertyValue) : null;
+  const unitsCount = getBookingUnitsCount();
+  const adults = adultsElement ? parseInt(adultsElement.value, 10) || 2 : 2;
+  const children = childrenElement ? parseInt(childrenElement.value, 10) || 0 : 0;
+  const hasBreakfast = Boolean(breakfastCheckbox && breakfastCheckbox.checked);
+
+  return {
+    propertyValue,
+    checkInDate,
+    checkOutDate,
+    offering,
+    unitsCount,
+    adults,
+    children,
+    hasBreakfast,
+    signature: `${propertyValue}|${checkInDate}|${checkOutDate}|${unitsCount}|${adults}|${hasBreakfast}`
+  };
+}
+
 async function handleApplyPromoCode(silent = false) {
   const inputEl = document.getElementById("promo-code-input");
   const btnEl = document.getElementById("promo-apply-btn");
@@ -1639,27 +1555,11 @@ async function handleApplyPromoCode(silent = false) {
     return;
   }
 
-  const propertyElement = document.getElementById("booking-property");
-  const checkInElement = document.getElementById("booking-checkin");
-  const checkOutElement = document.getElementById("booking-checkout");
-  const adultsElement = document.getElementById("booking-adults");
-  const childrenElement = document.getElementById("booking-children");
-  const breakfastCheckbox = document.getElementById("booking-breakfast-toggle");
-
-  const propertyValue = propertyElement ? propertyElement.value : "";
-  const checkInDate = checkInElement ? checkInElement.value : "";
-  const checkOutDate = checkOutElement ? checkOutElement.value : "";
-  if (!checkInDate || !checkOutDate) {
+  const criteria = readBookingStayCriteria();
+  if (!criteria.checkInDate || !criteria.checkOutDate) {
     if (!silent) renderPromoFeedback("error", "Please select your Check-In and Check-Out dates first.");
     return;
   }
-
-  const offering = typeof getOfferingById === "function" ? getOfferingById(propertyValue) : null;
-  const unitsCount = getBookingUnitsCount();
-  const adults = adultsElement ? parseInt(adultsElement.value, 10) || 2 : 2;
-  const children = childrenElement ? parseInt(childrenElement.value, 10) || 0 : 0;
-  const hasBreakfast = Boolean(breakfastCheckbox && breakfastCheckbox.checked);
-  const signature = `${propertyValue}|${checkInDate}|${checkOutDate}|${unitsCount}|${adults}|${hasBreakfast}`;
 
   if (btnEl && !silent) {
     btnEl.disabled = true;
@@ -1667,32 +1567,40 @@ async function handleApplyPromoCode(silent = false) {
   }
 
   try {
-    const res = await fetch(resolvePromoValidateEndpoint(), {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        code: rawCode,
-        propertyId: CrmSyncService.resolvePropertyId(propertyValue),
-        offeringId: offering ? offering.id : "",
-        unitPreference: propertyValue,
-        checkInDate,
-        checkOutDate,
-        unitsCount,
-        adults,
-        children,
-        mealPlan: hasBreakfast ? "Bed & Breakfast" : "Bed Only"
-      })
-    });
-    const data = await res.json();
-    if (!res.ok || !data.valid) {
+    const result = await fetchJsonWithTimeout(
+      resolvePromoValidateEndpoint(),
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          code: rawCode,
+          propertyId: CrmSyncService.resolvePropertyId(criteria.propertyValue),
+          offeringId: criteria.offering ? criteria.offering.id : "",
+          unitPreference: criteria.propertyValue,
+          checkInDate: criteria.checkInDate,
+          checkOutDate: criteria.checkOutDate,
+          unitsCount: criteria.unitsCount,
+          adults: criteria.adults,
+          children: criteria.children,
+          mealPlan: criteria.hasBreakfast ? "Bed & Breakfast" : "Bed Only"
+        })
+      },
+      APP_CONFIG.CRM.SYNC_TIMEOUT_MS,
+      "Promo validation error"
+    );
+    const data = result.data || {};
+    if (!result.ok || !data.valid) {
       activeWebsitePromo = null;
-      renderPromoFeedback("error", data.error || "Discount code could not be applied.");
+      renderPromoFeedback("error", data.error || (result.networkError ? "Unable to verify discount code right now. Please try again." : "Discount code could not be applied."));
     } else {
-      activeWebsitePromo = { ...data, signature };
+      activeWebsitePromo = { ...data, signature: criteria.signature };
       if (inputEl) inputEl.value = data.code;
       renderPromoFeedback("applied");
     }
-  } catch (_) {
+  } catch (err) {
+    if (typeof console !== "undefined" && typeof console.debug === "function") {
+      console.debug("[Promo] Validation failed:", err && err.message);
+    }
     if (!silent) {
       renderPromoFeedback("error", "Unable to verify discount code right now. Please try again.");
     }
@@ -1711,38 +1619,6 @@ function handleRemovePromoCode() {
   if (inputEl) inputEl.value = "";
   renderPromoFeedback(null);
   updateBookingPricing();
-}
-
-function initializeConversionTelemetry() {
-  if (typeof document === "undefined") return;
-  document.addEventListener("click", (event) => {
-    const target = event.target && typeof event.target.closest === "function"
-      ? event.target.closest("a")
-      : null;
-    if (!target) return;
-
-    const href = target.getAttribute("href") || "";
-    const commAction = target.getAttribute("data-comm-action") || "";
-    const linkLocation = target.closest("footer")
-      ? "footer"
-      : target.closest(".site-contact-dock")
-        ? "floating_dock"
-        : "page_body";
-    const pagePath = typeof window !== "undefined" && window.location ? window.location.pathname : "/";
-
-    if (commAction === "whatsapp" || href.includes("wa.me")) {
-      trackBookingFunnelEvent("whatsapp_click", {
-        page_path: pagePath,
-        link_location: linkLocation
-      });
-    } else if (commAction === "phone" || href.startsWith("tel:")) {
-      trackBookingFunnelEvent("phone_click", {
-        page_path: pagePath,
-        phone_number: href.replace(/^tel:/, ""),
-        link_location: linkLocation
-      });
-    }
-  });
 }
 
 if (typeof window !== "undefined") {
@@ -3886,38 +3762,6 @@ const BeakimDateRangePicker = {
     this.close();
   }
 };
-
-function initializeConversionTelemetry() {
-  if (typeof document === "undefined") return;
-  document.addEventListener("click", (event) => {
-    const target = event.target && typeof event.target.closest === "function"
-      ? event.target.closest("a")
-      : null;
-    if (!target) return;
-
-    const href = target.getAttribute("href") || "";
-    const commAction = target.getAttribute("data-comm-action") || "";
-    const linkLocation = target.closest("footer")
-      ? "footer"
-      : target.closest(".site-contact-dock")
-        ? "floating_dock"
-        : "page_body";
-    const pagePath = typeof window !== "undefined" && window.location ? window.location.pathname : "/";
-
-    if (commAction === "whatsapp" || href.includes("wa.me")) {
-      trackBookingFunnelEvent("whatsapp_click", {
-        page_path: pagePath,
-        link_location: linkLocation
-      });
-    } else if (commAction === "phone" || href.startsWith("tel:")) {
-      trackBookingFunnelEvent("phone_click", {
-        page_path: pagePath,
-        phone_number: href.replace(/^tel:/, ""),
-        link_location: linkLocation
-      });
-    }
-  });
-}
 
 if (typeof window !== "undefined") {
   window.BeakimDateRangePicker = BeakimDateRangePicker;

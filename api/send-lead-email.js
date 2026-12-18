@@ -9,7 +9,21 @@
 
 const tls = require('tls');
 
-const TARGET_EMAIL = 'beakimhospitalitygroup@gmail.com';
+const EMAIL_CONFIG = Object.freeze({
+  TARGET_EMAIL: 'beakimhospitalitygroup@gmail.com',
+  RATE_LIMIT_WINDOW_MS: 10 * 60 * 1000,
+  RATE_LIMIT_MAX_BUCKETS: 1000,
+  RATE_LIMIT_MAX_REQUESTS: 5,
+  SMTP_HOST: 'smtp.gmail.com',
+  SMTP_PORT: 465,
+  SMTP_TIMEOUT_MS: 8500,
+  SMTP_EHLO_DOMAIN: 'beakimhospitalitygroup.co.ke',
+  RESEND_API_URL: 'https://api.resend.com/emails',
+  ALLOWED_HOSTS: Object.freeze(['www.beakimhospitalitygroup.co.ke', 'beakimhospitalitygroup.co.ke']),
+  EMAIL_REGEX: /^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+$/
+});
+
+const TARGET_EMAIL = EMAIL_CONFIG.TARGET_EMAIL;
 
 function escapeHtml(value) {
   return String(value ?? '')
@@ -173,6 +187,20 @@ function buildMimeMessage({ from, to, replyTo, subject, text, html }) {
   return body.replace(/^\./gm, '..');
 }
 
+function buildSmtpCommands(gmailUser, gmailPass, mimePayload) {
+  return [
+    () => `EHLO ${EMAIL_CONFIG.SMTP_EHLO_DOMAIN}\r\n`,
+    () => `AUTH LOGIN\r\n`,
+    () => `${Buffer.from(gmailUser, 'utf8').toString('base64')}\r\n`,
+    () => `${Buffer.from(gmailPass, 'utf8').toString('base64')}\r\n`,
+    () => `MAIL FROM:<${gmailUser}>\r\n`,
+    () => `RCPT TO:<${TARGET_EMAIL}>\r\n`,
+    () => `DATA\r\n`,
+    () => `${mimePayload}\r\n.\r\n`,
+    () => `QUIT\r\n`
+  ];
+}
+
 function sendViaGmailSmtp({ subject, text, html, replyTo }) {
   const gmailUser = (process.env.GMAIL_USER || process.env.GMAIL_RECOVERY_EMAIL || TARGET_EMAIL).trim();
   const rawPass = process.env.GMAIL_APP_PASSWORD || process.env.GMAIL_RECOVERY_APP_PASSWORD || '';
@@ -189,7 +217,7 @@ function sendViaGmailSmtp({ subject, text, html, replyTo }) {
   });
 
   return new Promise((resolve, reject) => {
-    const socket = tls.connect(465, 'smtp.gmail.com', { servername: 'smtp.gmail.com' });
+    const socket = tls.connect(EMAIL_CONFIG.SMTP_PORT, EMAIL_CONFIG.SMTP_HOST, { servername: EMAIL_CONFIG.SMTP_HOST });
     let buffer = '';
     let step = 0;
     let settled = false;
@@ -198,25 +226,15 @@ function sendViaGmailSmtp({ subject, text, html, replyTo }) {
       if (settled) return;
       settled = true;
       clearTimeout(timer);
-      try { socket.destroy(); } catch (_) {}
+      try { socket.destroy(); } catch (_) { /* best-effort socket teardown */ }
       if (err) reject(err);
       else resolve(result);
     };
 
-    const timer = setTimeout(() => finish(new Error('Gmail SMTP timeout')), 8500);
+    const timer = setTimeout(() => finish(new Error('Gmail SMTP timeout')), EMAIL_CONFIG.SMTP_TIMEOUT_MS);
     socket.on('error', err => finish(err));
 
-    const commands = [
-      () => `EHLO beakimhospitalitygroup.co.ke\r\n`,
-      () => `AUTH LOGIN\r\n`,
-      () => `${Buffer.from(gmailUser, 'utf8').toString('base64')}\r\n`,
-      () => `${Buffer.from(gmailPass, 'utf8').toString('base64')}\r\n`,
-      () => `MAIL FROM:<${gmailUser}>\r\n`,
-      () => `RCPT TO:<${TARGET_EMAIL}>\r\n`,
-      () => `DATA\r\n`,
-      () => `${mimePayload}\r\n.\r\n`,
-      () => `QUIT\r\n`
-    ];
+    const commands = buildSmtpCommands(gmailUser, gmailPass, mimePayload);
 
     socket.on('data', chunk => {
       buffer += chunk.toString('utf8');
@@ -292,7 +310,7 @@ async function handler(req, res) {
     }
 
     const emailContent = buildLeadEmailContent(payload);
-    const replyTo = payload.guestEmail && /^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+$/.test(String(payload.guestEmail).trim())
+    const replyTo = payload.guestEmail && EMAIL_CONFIG.EMAIL_REGEX.test(String(payload.guestEmail).trim())
       ? String(payload.guestEmail).trim()
       : undefined;
 
