@@ -24,6 +24,28 @@ function cleanSingleLine(val, maxLen = 120) {
   return String(val || '').replace(/[\r\n]+/g, ' ').trim().slice(0, maxLen);
 }
 
+const emailRateBuckets = new Map();
+function checkLeadEmailRate(req) {
+  const now = Date.now();
+  const windowMs = 10 * 60 * 1000;
+  if (emailRateBuckets.size > 1000) {
+    for (const [k, v] of emailRateBuckets.entries()) {
+      if (!v || now - v.startedAt >= windowMs) emailRateBuckets.delete(k);
+    }
+  }
+  const realIp = (req.headers && (req.headers['x-real-ip'] || req.headers['x-vercel-forwarded-for'])) || '';
+  const xff = (req.headers && req.headers['x-forwarded-for']) ? String(req.headers['x-forwarded-for']).split(',').map(s => s.trim()).filter(Boolean) : [];
+  const ip = String(realIp).trim() || (xff.length > 0 ? xff[xff.length - 1] : 'anon');
+  const entry = emailRateBuckets.get(ip);
+  if (!entry || now - entry.startedAt >= windowMs) {
+    emailRateBuckets.set(ip, { startedAt: now, count: 1 });
+    return true;
+  }
+  if (entry.count >= 5) return false;
+  entry.count += 1;
+  return true;
+}
+
 function isAllowedOrigin(origin) {
   if (!origin) return true;
   try {
@@ -253,6 +275,9 @@ async function handler(req, res) {
   const origin = req.headers && (req.headers.origin || req.headers.Origin);
   if (origin && !isAllowedOrigin(origin)) {
     return res.status(403).json({ success: false, error: 'Origin not allowed' });
+  }
+  if (!checkLeadEmailRate(req)) {
+    return res.status(429).json({ success: false, error: 'Too many requests. Please wait a few minutes and try again.' });
   }
 
   try {
