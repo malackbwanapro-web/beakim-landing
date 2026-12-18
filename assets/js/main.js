@@ -2561,11 +2561,11 @@ function renderInquiryNetworkFailure(inquirySummary) {
 
         <div class="bg-canvas/80 rounded-xl p-3.5 border border-line-accent/20 text-xs space-y-1.5 font-mono text-ink-main/80">
           <div class="text-[11px] text-ink-gold font-bold uppercase tracking-wider font-sans mb-1">Your Reservation Details:</div>
-          <div>Property: <strong class="text-ink-strong">${inquirySummary.property}</strong></div>
-          ${inquirySummary.unitsCount && inquirySummary.unitsCount > 1 ? `<div>Residences: <strong class="text-ink-gold">${inquirySummary.unitsCount} Units</strong></div>` : ""}
-          <div>Dates: <strong class="text-ink-strong">${inquirySummary.dates}</strong></div>
-          <div>Guests: <strong class="text-ink-strong">${inquirySummary.guests}</strong></div>
-          <div>Estimated Total: <strong class="text-ink-gold font-sans font-bold">${inquirySummary.estimatedTotal}</strong></div>
+          <div>Property: <strong class="text-ink-strong">${escapeHtml(inquirySummary.property)}</strong></div>
+          ${inquirySummary.unitsCount && inquirySummary.unitsCount > 1 ? `<div>Residences: <strong class="text-ink-gold">${escapeHtml(inquirySummary.unitsCount)} Units</strong></div>` : ""}
+          <div>Dates: <strong class="text-ink-strong">${escapeHtml(inquirySummary.dates)}</strong></div>
+          <div>Guests: <strong class="text-ink-strong">${escapeHtml(inquirySummary.guests)}</strong></div>
+          <div>Estimated Total: <strong class="text-ink-gold font-sans font-bold">${escapeHtml(inquirySummary.estimatedTotal)}</strong></div>
         </div>
       </div>
 
@@ -2950,15 +2950,15 @@ function showInquiryReviewModal(inquirySummary) {
 
         <!-- Primary Guest & Stay Itinerary -->
         <div class="bg-raised/60 rounded-xl p-4 border border-line-accent/20 text-xs space-y-2 font-mono">
-          <div class="flex justify-between gap-3"><span class="text-muted-60 shrink-0">Guest Name:</span><span class="font-semibold text-ink-main font-sans text-right">${inquirySummary.name}</span></div>
-          <div class="flex justify-between gap-3"><span class="text-muted-60 shrink-0">Contact Phone:</span><span class="font-semibold text-ink-main font-sans text-right">${inquirySummary.phone}</span></div>
-          ${inquirySummary.email ? `<div class="flex justify-between gap-3"><span class="text-muted-60 shrink-0">Email:</span><span class="text-ink-main font-sans text-right break-all">${inquirySummary.email}</span></div>` : ""}
-          <div class="flex justify-between gap-3"><span class="text-muted-60 shrink-0">Contact Via:</span><span class="font-semibold text-ink-gold font-sans text-right">${channelIcon} ${inquirySummary.preferredContactMethod || "WhatsApp / Text"}</span></div>
-          <div class="flex justify-between gap-3 pt-1.5 border-t border-line-accent/10"><span class="text-muted-60 shrink-0">Residence:</span><span class="font-semibold text-ink-gold font-sans text-right">${inquirySummary.property}</span></div>
-          <div class="flex justify-between gap-3"><span class="text-muted-60 shrink-0">Stay Dates:</span><span class="text-ink-main font-sans text-right">${inquirySummary.dates}</span></div>
-          <div class="flex justify-between gap-3"><span class="text-muted-60 shrink-0">Guests:</span><span class="text-ink-main font-sans text-right">${inquirySummary.guests}</span></div>
-          ${inquirySummary.unitsCount && inquirySummary.unitsCount > 1 ? `<div class="flex justify-between gap-3"><span class="text-muted-60 shrink-0">Residences:</span><span class="font-semibold text-ink-gold font-sans text-right">${inquirySummary.unitsCount} Units</span></div>` : ""}
-          ${inquirySummary.specialRequests ? `<div class="flex justify-between gap-3 pt-1.5 border-t border-line-accent/10"><span class="text-muted-60 shrink-0">Arrival Notes:</span><span class="text-ink-main font-sans italic text-right">${inquirySummary.specialRequests}</span></div>` : ""}
+          <div class="flex justify-between gap-3"><span class="text-muted-60 shrink-0">Guest Name:</span><span class="font-semibold text-ink-main font-sans text-right">${escapeHtml(inquirySummary.name)}</span></div>
+          <div class="flex justify-between gap-3"><span class="text-muted-60 shrink-0">Contact Phone:</span><span class="font-semibold text-ink-main font-sans text-right">${escapeHtml(inquirySummary.phone)}</span></div>
+          ${inquirySummary.email ? `<div class="flex justify-between gap-3"><span class="text-muted-60 shrink-0">Email:</span><span class="text-ink-main font-sans text-right break-all">${escapeHtml(inquirySummary.email)}</span></div>` : ""}
+          <div class="flex justify-between gap-3"><span class="text-muted-60 shrink-0">Contact Via:</span><span class="font-semibold text-ink-gold font-sans text-right">${channelIcon} ${escapeHtml(inquirySummary.preferredContactMethod || "WhatsApp / Text")}</span></div>
+          <div class="flex justify-between gap-3 pt-1.5 border-t border-line-accent/10"><span class="text-muted-60 shrink-0">Residence:</span><span class="font-semibold text-ink-gold font-sans text-right">${escapeHtml(inquirySummary.property)}</span></div>
+          <div class="flex justify-between gap-3"><span class="text-muted-60 shrink-0">Stay Dates:</span><span class="text-ink-main font-sans text-right">${escapeHtml(inquirySummary.dates)}</span></div>
+          <div class="flex justify-between gap-3"><span class="text-muted-60 shrink-0">Guests:</span><span class="text-ink-main font-sans text-right">${escapeHtml(inquirySummary.guests)}</span></div>
+          ${inquirySummary.unitsCount && inquirySummary.unitsCount > 1 ? `<div class="flex justify-between gap-3"><span class="text-muted-60 shrink-0">Residences:</span><span class="font-semibold text-ink-gold font-sans text-right">${escapeHtml(inquirySummary.unitsCount)} Units</span></div>` : ""}
+          ${inquirySummary.specialRequests ? `<div class="flex justify-between gap-3 pt-1.5 border-t border-line-accent/10"><span class="text-muted-60 shrink-0">Arrival Notes:</span><span class="text-ink-main font-sans italic text-right">${escapeHtml(inquirySummary.specialRequests)}</span></div>` : ""}
         </div>
 
         <!-- Payment Mode & 50% / 100% Deposit Toggle -->
@@ -4096,7 +4096,14 @@ function initializeDemoModeBanner() {
   banner.id = "demo-mode-badge";
   banner.setAttribute("role", "status");
   banner.className = "fixed bottom-5 right-5 z-[9999] bg-slate-900 text-amber-300 border border-amber-500 px-3.5 py-2 rounded-xl font-sans text-xs font-semibold flex items-center gap-2 shadow-2xl";
-  banner.innerHTML = `<span>🧪 Demo / Test Mode Active</span> <a href="${window.location.pathname}" class="text-slate-400 hover:text-white ml-2 underline text-[11px]">Exit</a>`;
+  const label = document.createElement("span");
+  label.textContent = "🧪 Demo / Test Mode Active";
+  const exitLink = document.createElement("a");
+  exitLink.setAttribute("href", window.location.pathname);
+  exitLink.className = "text-slate-400 hover:text-white ml-2 underline text-[11px]";
+  exitLink.textContent = "Exit";
+  banner.appendChild(label);
+  banner.appendChild(exitLink);
   document.body.appendChild(banner);
 }
 

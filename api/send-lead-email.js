@@ -52,9 +52,10 @@ function isAllowedOrigin(origin) {
     const parsed = new URL(origin);
     if (parsed.hostname === 'localhost' || parsed.hostname === '127.0.0.1') return true;
     if (parsed.protocol !== 'https:') return false;
+    const allowedPreviewHost = String(process.env.ALLOWED_PREVIEW_HOST || process.env.VERCEL_URL || '').trim().toLowerCase();
     return parsed.hostname === 'www.beakimhospitalitygroup.co.ke' ||
       parsed.hostname === 'beakimhospitalitygroup.co.ke' ||
-      parsed.hostname.endsWith('.vercel.app');
+      (allowedPreviewHost && parsed.hostname.toLowerCase() === allowedPreviewHost);
   } catch (_) {
     return false;
   }
@@ -291,7 +292,7 @@ async function handler(req, res) {
     }
 
     const emailContent = buildLeadEmailContent(payload);
-    const replyTo = payload.guestEmail && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(payload.guestEmail).trim())
+    const replyTo = payload.guestEmail && /^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+$/.test(String(payload.guestEmail).trim())
       ? String(payload.guestEmail).trim()
       : undefined;
 
