@@ -1,6 +1,4 @@
 User-agent: *
 Allow: /
-Disallow: /admincrm
-Disallow: /admincrm.html
 
 Sitemap: https://www.beakimhospitalitygroup.co.ke/sitemap.xml

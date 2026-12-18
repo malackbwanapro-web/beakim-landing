@@ -20,25 +20,43 @@ function escapeHtml(value) {
     .replace(/'/g, '&#39;');
 }
 
+function cleanSingleLine(val, maxLen = 120) {
+  return String(val || '').replace(/[\r\n]+/g, ' ').trim().slice(0, maxLen);
+}
+
+function isAllowedOrigin(origin) {
+  if (!origin) return true;
+  try {
+    const parsed = new URL(origin);
+    if (parsed.hostname === 'localhost' || parsed.hostname === '127.0.0.1') return true;
+    if (parsed.protocol !== 'https:') return false;
+    return parsed.hostname === 'www.beakimhospitalitygroup.co.ke' ||
+      parsed.hostname === 'beakimhospitalitygroup.co.ke' ||
+      parsed.hostname.endsWith('.vercel.app');
+  } catch (_) {
+    return false;
+  }
+}
+
 function buildLeadEmailContent(payload) {
-  const leadRef = String(payload.leadRef || payload.idempotencyKey || `WEB-${Date.now()}`).trim();
-  const guestName = String(payload.guestName || '').trim();
-  const guestPhone = String(payload.guestPhone || '').trim();
-  const guestEmail = String(payload.guestEmail || '').trim();
-  const propertyName = String(payload.propertyName || 'Beakim Hospitality').trim();
-  const unitPreference = String(payload.unitPreference || propertyName).trim();
-  const checkInDate = String(payload.checkInDate || '').trim();
-  const checkOutDate = String(payload.checkOutDate || '').trim();
+  const leadRef = cleanSingleLine(payload.leadRef || payload.idempotencyKey || `WEB-${Date.now()}`, 64);
+  const guestName = cleanSingleLine(payload.guestName, 120);
+  const guestPhone = cleanSingleLine(payload.guestPhone, 40);
+  const guestEmail = cleanSingleLine(payload.guestEmail, 120);
+  const propertyName = cleanSingleLine(payload.propertyName || 'Beakim Hospitality', 120);
+  const unitPreference = cleanSingleLine(payload.unitPreference || propertyName, 120);
+  const checkInDate = cleanSingleLine(payload.checkInDate, 32);
+  const checkOutDate = cleanSingleLine(payload.checkOutDate, 32);
   const adults = Number(payload.adults) || 1;
   const children = Number(payload.children) || 0;
   const unitsCount = Math.max(1, Number(payload.unitsCount) || 1);
   const estimatedTotal = Number(payload.estimatedTotal) || 0;
-  const preferredContactMethod = String(payload.preferredContactMethod || 'WhatsApp / Text').trim();
+  const preferredContactMethod = cleanSingleLine(payload.preferredContactMethod || 'WhatsApp / Text', 64);
   const selectedAddons = Array.isArray(payload.selectedAddons) ? payload.selectedAddons : [];
   const mealPlan = selectedAddons.some(a => /breakfast/i.test(String(a))) ? 'Bed & Breakfast' : 'Bed Only';
-  const specialRequests = String(payload.specialRequests || '').trim();
-  const sourceUrl = String(payload.sourceUrl || '').trim();
-  const idempotencyKey = String(payload.idempotencyKey || '').trim();
+  const specialRequests = String(payload.specialRequests || '').trim().slice(0, 2000);
+  const sourceUrl = cleanSingleLine(payload.sourceUrl, 256);
+  const idempotencyKey = cleanSingleLine(payload.idempotencyKey, 128);
 
   const subject = `[${propertyName}] 🛎️ New Lead ${leadRef}: ${guestName} (Prefers ${preferredContactMethod})`;
 
@@ -232,6 +250,10 @@ async function handler(req, res) {
   if (req.method !== 'POST') {
     return res.status(405).json({ success: false, error: 'Method not allowed' });
   }
+  const origin = req.headers && (req.headers.origin || req.headers.Origin);
+  if (origin && !isAllowedOrigin(origin)) {
+    return res.status(403).json({ success: false, error: 'Origin not allowed' });
+  }
 
   try {
     const payload = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
@@ -255,7 +277,7 @@ async function handler(req, res) {
       return res.status(503).json({
         success: false,
         code: 'EMAIL_NOT_CONFIGURED',
-        error: 'Email credentials (GMAIL_APP_PASSWORD or RESEND_API_KEY) are not configured on this deployment.'
+        error: 'Email service is temporarily unavailable.'
       });
     }
 
@@ -266,7 +288,8 @@ async function handler(req, res) {
       messageId: delivery.messageId
     });
   } catch (err) {
-    return res.status(500).json({ success: false, error: err.message || 'Failed to send lead email' });
+    console.error('[send-lead-email] Error:', err && err.message ? err.message : err);
+    return res.status(500).json({ success: false, error: 'Failed to send inquiry notification.' });
   }
 }
 

@@ -12,3 +12,14 @@ tests
 *.md
 package.json
 package-lock.json
+admincrm.html
+fix-timeout.js
+data_store.enc
+*.enc
+backups
+scratch
+scripts
+.netlify
+.vercel
+tailwind.config.js
+print-materials
